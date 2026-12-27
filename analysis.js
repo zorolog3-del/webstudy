@@ -12,9 +12,14 @@
   let fnExpr = "sin(x)/x";
   let fnXMin = -10;
   let fnXMax = 10;
+  let targetXMin = -10;
+  let targetXMax = 10;
+  let viewMinY = -2;
+  let viewMaxY = 2;
   let infDir = 0; // 0 = idle, 1 = +inf, -1 = -inf
   let infX = 0;
   let infTrail = [];
+  let lastFrameTs = 0;
   let rafId = null;
 
   function makeEvaluator(raw, varName) {
@@ -274,23 +279,34 @@
     }
     if (errEl) errEl.textContent = "";
 
-    // Animate racing point towards +∞ or -∞
-    if (infDir !== 0) {
-      const mag = Math.max(0.25, Math.abs(infX));
-      const step = mag * 0.055 + 0.18;
-      infX += infDir * step;
+    // Smooth, jitter-free racing point towards +∞ or -∞
+    const now = performance.now();
+    const dt = lastFrameTs ? Math.min(0.05, (now - lastFrameTs) / 1000) : 0.016;
+    lastFrameTs = now;
 
-      // Dynamically expand camera window to chase the racing point!
-      if (infDir === 1 && infX > fnXMax * 0.78) {
-        fnXMax = infX * 1.28;
-        fnXMin = Math.max(-20, -fnXMax * 0.12);
-      } else if (infDir === -1 && infX < fnXMin * 0.78) {
-        fnXMin = infX * 1.28;
-        fnXMax = Math.min(20, -fnXMin * 0.12);
+    if (infDir !== 0) {
+      // Smooth logarithmic acceleration so the point glides steadily without shaking
+      const speed = 1.6 + Math.abs(infX) * 0.48;
+      infX += infDir * speed * dt;
+
+      // Gently pull the target camera window ahead of the moving point
+      if (infDir === 1 && infX > targetXMax * 0.72) {
+        targetXMax = infX * 1.45;
+        targetXMin = Math.min(-2, -targetXMax * 0.08);
+      } else if (infDir === -1 && infX < targetXMin * 0.72) {
+        targetXMin = infX * 1.45;
+        targetXMax = Math.max(2, -targetXMin * 0.08);
       }
 
-      if (Math.abs(infX) > 1e6) {
+      // Exponentially damp camera bounds so axes never jump or vibrate
+      const camLerp = 1 - Math.exp(-5.0 * dt);
+      fnXMin += (targetXMin - fnXMin) * camLerp;
+      fnXMax += (targetXMax - fnXMax) * camLerp;
+
+      if (Math.abs(infX) > 1e5) {
         infX = infDir * 1;
+        targetXMin = -10;
+        targetXMax = 10;
         fnXMin = -10;
         fnXMax = 10;
         infTrail = [];
@@ -300,35 +316,46 @@
       try { curY = fn(infX); } catch (_) {}
       if (Number.isFinite(curY)) {
         infTrail.push({ x: infX, y: curY });
-        if (infTrail.length > 26) infTrail.shift();
+        if (infTrail.length > 28) infTrail.shift();
       }
     }
 
     // Sample curve across current window
     const samples = 240;
     const pts = [];
-    let minY = Infinity, maxY = -Infinity;
+    let rawMinY = Infinity, rawMaxY = -Infinity;
     for (let i = 0; i <= samples; i++) {
       const x = fnXMin + ((fnXMax - fnXMin) * i) / samples;
       let y = NaN;
       try { y = fn(x); } catch (_) {}
       if (typeof y === "number" && Number.isFinite(y) && Math.abs(y) < 1e4) {
         pts.push({ x, y });
-        minY = Math.min(minY, y);
-        maxY = Math.max(maxY, y);
+        rawMinY = Math.min(rawMinY, y);
+        rawMaxY = Math.max(rawMaxY, y);
       } else {
         pts.push({ x, y: NaN });
       }
     }
-    if (!Number.isFinite(minY)) { minY = -5; maxY = 5; }
-    // Clamp extreme asymptotes visually
-    if (maxY - minY > 40) {
-      minY = Math.max(minY, -10);
-      maxY = Math.min(maxY, 10);
+    if (!Number.isFinite(rawMinY)) { rawMinY = -5; rawMaxY = 5; }
+    if (rawMaxY - rawMinY > 40) {
+      rawMinY = Math.max(rawMinY, -10);
+      rawMaxY = Math.min(rawMaxY, 10);
     }
-    if (Math.abs(maxY - minY) < 0.05) { minY -= 1; maxY += 1; }
-    const padY = (maxY - minY) * 0.18;
-    minY -= padY; maxY += padY;
+    if (Math.abs(rawMaxY - rawMinY) < 0.05) { rawMinY -= 1; rawMaxY += 1; }
+    const padY = (rawMaxY - rawMinY) * 0.2;
+    const targetMinY = rawMinY - padY;
+    const targetMaxY = rawMaxY + padY;
+
+    if (infDir !== 0) {
+      const yLerp = 1 - Math.exp(-3.2 * dt);
+      viewMinY += (targetMinY - viewMinY) * yLerp;
+      viewMaxY += (targetMaxY - viewMaxY) * yLerp;
+    } else {
+      viewMinY = targetMinY;
+      viewMaxY = targetMaxY;
+    }
+    const minY = viewMinY;
+    const maxY = viewMaxY;
 
     const padL = 54, padR = 24, padT = 30, padB = 36;
     const toX = (x) => padL + ((x - fnXMin) / (fnXMax - fnXMin)) * (w - padL - padR);
@@ -509,9 +536,10 @@
       const inp = document.getElementById("fnInput");
       if (inp) fnExpr = inp.value.trim();
       infDir = 0;
-      fnXMin = -10;
-      fnXMax = 10;
+      fnXMin = -10; fnXMax = 10;
+      targetXMin = -10; targetXMax = 10;
       infTrail = [];
+      lastFrameTs = 0;
       drawFunctions();
     },
     presetFn(expr) {
@@ -523,17 +551,19 @@
     startInf(dir) {
       infDir = dir;
       infX = dir * 0.5;
-      fnXMin = -10;
-      fnXMax = 10;
+      fnXMin = -10; fnXMax = 10;
+      targetXMin = -10; targetXMax = 10;
       infTrail = [];
+      lastFrameTs = 0;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(drawFunctions);
     },
     stopInf() {
       unmount();
-      fnXMin = -10;
-      fnXMax = 10;
+      fnXMin = -10; fnXMax = 10;
+      targetXMin = -10; targetXMax = 10;
       infTrail = [];
+      lastFrameTs = 0;
       drawFunctions();
     },
   };

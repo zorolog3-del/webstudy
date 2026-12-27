@@ -2,7 +2,6 @@
    1st HNS-RE2SD — Physics Extra Labs (100% Offline Canvas)
    1. Pendulum Lab (Conservation of Energy K + U = E)
    2. Collisions Lab (1D Elastic & Inelastic Momentum)
-   3. Double-Slit Wave Interference Lab
    ========================================================================== */
 
 (function () {
@@ -328,112 +327,6 @@
     rafId = requestAnimationFrame(drawCollisions);
   }
 
-  // -------------------------------------------------------------------------
-  // 3. DOUBLE-SLIT WAVE INTERFERENCE LAB
-  // -------------------------------------------------------------------------
-  let slitLambda = 28;
-  let slitDist = 64;
-  let slitPhase = 0;
-
-  function drawSlit() {
-    if (active !== "slit") return;
-    const canvas = document.getElementById("slitCanvas");
-    if (!canvas) { rafId = null; return; }
-    const w = 360, h = 210;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    const ctx = canvas.getContext("2d");
-    const img = ctx.createImageData(w, h);
-    const data = img.data;
-
-    const sx = 28;
-    const s1y = h / 2 - slitDist / 2;
-    const s2y = h / 2 + slitDist / 2;
-    const k = (2 * Math.PI) / slitLambda;
-    slitPhase += 0.14;
-
-    for (let y = 0; y < h; y++) {
-      const dy1 = y - s1y, dy2 = y - s2y;
-      for (let x = 0; x < w; x++) {
-        const idx = (y * w + x) * 4;
-        if (x < sx) {
-          const val = 0.5 + 0.5 * Math.sin(k * x - slitPhase);
-          data[idx] = Math.round(val * 130 + 25);
-          data[idx + 1] = Math.round(val * 175 + 25);
-          data[idx + 2] = Math.round(val * 225 + 30);
-          data[idx + 3] = 255;
-        } else {
-          const dx = x - sx;
-          const r1 = Math.sqrt(dx * dx + dy1 * dy1);
-          const r2 = Math.sqrt(dx * dx + dy2 * dy2);
-          const w1 = Math.sin(k * r1 - slitPhase) / Math.sqrt(1 + r1 * 0.015);
-          const w2 = Math.sin(k * r2 - slitPhase) / Math.sqrt(1 + r2 * 0.015);
-          const amp = (w1 + w2) * 0.5;
-          const norm = Math.max(0, Math.min(1, amp * 0.55 + 0.5));
-          data[idx] = Math.round(30 + norm * 210);
-          data[idx + 1] = Math.round(28 + norm * 165);
-          data[idx + 2] = Math.round(45 + norm * 195);
-          data[idx + 3] = 255;
-        }
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    // Barrier wall with two slits
-    ctx.fillStyle = "#11111b";
-    ctx.fillRect(sx - 3, 0, 6, Math.max(0, s1y - 6));
-    ctx.fillRect(sx - 3, s1y + 6, 6, Math.max(0, s2y - s1y - 12));
-    ctx.fillRect(sx - 3, s2y + 6, 6, h - s2y);
-
-    // Intensity fringe screen on right
-    for (let y = 0; y < h; y++) {
-      const dx = w - sx;
-      const d = Math.abs(Math.sqrt(dx * dx + (y - s1y) ** 2) - Math.sqrt(dx * dx + (y - s2y) ** 2));
-      const intensity = Math.cos((Math.PI * d) / slitLambda) ** 2;
-      ctx.fillStyle = `rgba(246,193,119,${intensity.toFixed(2)})`;
-      ctx.fillRect(w - 10, y, 10, 1);
-    }
-
-    rafId = requestAnimationFrame(drawSlit);
-  }
-
-  function mountSlit(container) {
-    unmount();
-    active = "slit";
-    container.innerHTML = `
-      <div class="subject-header animate-in">
-        <div>
-          <div class="hero-eyebrow" style="margin-bottom:4px;">Wave Physics • Interference</div>
-          <h2>Double-Slit Wave Lab</h2>
-          <p style="color:var(--subtext-0); font-size:13.5px;">Adjust wavelength (λ) and slit spacing (d) to explore constructive & destructive interference fringes</p>
-        </div>
-      </div>
-
-      <div class="lab3d-card animate-in">
-        <div class="lab3d-stage" style="height:380px; cursor:default; display:grid; place-items:center; padding:12px;">
-          <canvas id="slitCanvas" style="width:100%; height:100%; object-fit:fill; border-radius:12px;"></canvas>
-          <div class="lab3d-hud">
-            <span class="lab3d-chip">Δr = d sinθ = mλ</span>
-            <span class="lab3d-formula">λ=${slitLambda}px • d=${slitDist}px</span>
-          </div>
-        </div>
-        <div class="proj-controls">
-          <div class="proj-slider">
-            <div class="proj-slider-head"><span>Wavelength (λ)</span><strong>${slitLambda}</strong></div>
-            <input type="range" min="14" max="50" value="${slitLambda}" oninput="window.PhysicsExtra.setSlit('l', this.value)" />
-          </div>
-          <div class="proj-slider">
-            <div class="proj-slider-head"><span>Slit Spacing (d)</span><strong>${slitDist}</strong></div>
-            <input type="range" min="24" max="110" value="${slitDist}" oninput="window.PhysicsExtra.setSlit('d', this.value)" />
-          </div>
-        </div>
-      </div>
-    `;
-    rafId = requestAnimationFrame(drawSlit);
-  }
-
   function unmount() {
     active = null;
     if (rafId) {
@@ -445,7 +338,6 @@
   window.PhysicsExtra = {
     mountPendulum,
     mountCollisions,
-    mountSlit,
     unmount,
     togglePend() { pPlay = !pPlay; const el = document.getElementById("mainContent"); if (el) mountPendulum(el); },
     resetPend() { pTheta = 0.87; pOmega = 0; },
@@ -467,13 +359,6 @@
       if (k === "e") colE = v;
       const el = document.getElementById("mainContent");
       if (el) mountCollisions(el);
-    },
-    setSlit(k, v) {
-      v = Number(v);
-      if (k === "l") slitLambda = v;
-      if (k === "d") slitDist = v;
-      const f = document.querySelector(".lab3d-formula");
-      if (f) f.textContent = `λ=${slitLambda}px • d=${slitDist}px`;
     },
   };
 })();

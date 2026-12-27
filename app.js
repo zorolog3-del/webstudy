@@ -163,7 +163,7 @@ function selectView(view) {
   if ((state.view === "functions" || state.view === "sequences") && window.AnalysisLab) {
     window.AnalysisLab.unmount();
   }
-  if (["pendulum", "collisions", "slit"].includes(state.view) && window.PhysicsExtra) {
+  if (["pendulum", "collisions"].includes(state.view) && window.PhysicsExtra) {
     window.PhysicsExtra.unmount();
   }
   if (["vectors", "shapes", "matrix"].includes(state.view) && window.MathExtra) {
@@ -446,7 +446,6 @@ function renderMain() {
 
   if (state.view === "pendulum" && window.PhysicsExtra) { window.PhysicsExtra.mountPendulum(main); return; }
   if (state.view === "collisions" && window.PhysicsExtra) { window.PhysicsExtra.mountCollisions(main); return; }
-  if (state.view === "slit" && window.PhysicsExtra) { window.PhysicsExtra.mountSlit(main); return; }
   if (state.view === "matrix" && window.MathExtra) { window.MathExtra.mountMatrix(main); return; }
   if (state.view === "vectors" && window.MathExtra) { window.MathExtra.mountVectors(main); return; }
   if (state.view === "shapes" && window.MathExtra) { window.MathExtra.mountShapes(main); return; }
@@ -524,10 +523,25 @@ function clearSearch() {
   renderMain();
 }
 
-// Modals
+window.renderMath = function (root) {
+  if (typeof renderMathInElement !== "function") return;
+  try {
+    renderMathInElement(root || document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false },
+      ],
+      throwOnError: false,
+    });
+  } catch (_) {}
+};
+
 function openModal(id) {
-  document.getElementById(id).classList.add("open");
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("open");
   if (id === "plannerModal") renderTodos();
+  window.renderMath(el);
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");

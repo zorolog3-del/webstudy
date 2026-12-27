@@ -10,7 +10,10 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=all1" />
+  <link rel="stylesheet" href="styles.css?v=katex1" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.renderMath && window.renderMath(document.body)"></script>
 </head>
 <body>
   <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
@@ -157,13 +160,6 @@
               <span>Collisions Lab</span>
             </div>
             <span class="nav-badge">PHY</span>
-          </div>
-          <div class="nav-item" data-view="slit" onclick="selectView('slit')">
-            <div class="nav-item-left">
-              <i data-lucide="atom" width="16" height="16" style="color:var(--teal)"></i>
-              <span>Double-Slit Wave</span>
-            </div>
-            <span class="nav-badge">WAV</span>
           </div>
           <div class="nav-item" data-view="matrix" onclick="selectView('matrix')">
             <div class="nav-item-left">
@@ -326,34 +322,32 @@
         <div class="formula-grid">
           <div class="formula-card">
             <h4>Analysis 1 — Taylor (Maclaurin)</h4>
-            <code>e^x = 1 + x + x²/2! + x³/3! + o(x³)
-sin(x) = x - x³/3! + x⁵/5! + o(x⁵)
-cos(x) = 1 - x²/2! + x⁴/4! + o(x⁴)
-ln(1+x) = x - x²/2 + x³/3 + o(x³)
-(1+x)^α = 1 + αx + α(α-1)x²/2! + o(x²)</code>
+            <div class="latex-block">$$e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + o(x^3)$$</div>
+            <div class="latex-block">$$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} + o(x^5)$$</div>
+            <div class="latex-block">$$\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} + o(x^4)$$</div>
+            <div class="latex-block">$$\ln(1+x) = x - \frac{x^2}{2} + \frac{x^3}{3} + o(x^3)$$</div>
+            <div class="latex-block">$$(1+x)^\alpha = 1 + \alpha x + \frac{\alpha(\alpha-1)}{2!}x^2 + o(x^2)$$</div>
           </div>
           <div class="formula-card">
-            <h4>Physics 1 — Kinematics & Energy</h4>
-            <code>v(t) = dr/dt,  a(t) = dv/dt
-a_T = dv/dt,  a_N = v²/R
-W = ∫ F·dr = ΔK = ½mv₂² - ½mv₁²
-τ = r × F = I·α
-K_rot = ½Iω²</code>
+            <h4>Physics 1 — Kinematics &amp; Energy</h4>
+            <div class="latex-block">$$\vec{v}(t) = \frac{d\vec{r}}{dt}, \quad \vec{a}(t) = \frac{d\vec{v}}{dt}$$</div>
+            <div class="latex-block">$$a_T = \frac{dv}{dt}, \quad a_N = \frac{v^2}{R}$$</div>
+            <div class="latex-block">$$W = \int \vec{F}\cdot d\vec{r} = \Delta K = \tfrac{1}{2}mv_2^2 - \tfrac{1}{2}mv_1^2$$</div>
+            <div class="latex-block">$$\vec{\tau} = \vec{r}\times\vec{F} = I\vec{\alpha}, \quad K_{\text{rot}} = \tfrac{1}{2}I\omega^2$$</div>
           </div>
           <div class="formula-card">
             <h4>Chemistry 1 — Constants</h4>
-            <code>R = 8.314 J·mol⁻¹·K⁻¹ = 0.082 L·atm·mol⁻¹·K⁻¹
-N_A = 6.022 × 10²³ mol⁻¹
-h = 6.626 × 10⁻³⁴ J·s
-c = 2.998 × 10⁸ m·s⁻¹
-1 eV = 1.602 × 10⁻¹⁹ J</code>
+            <div class="latex-block">$$R = 8.314\ \text{J}\cdot\text{mol}^{-1}\cdot\text{K}^{-1} = 0.082\ \text{L}\cdot\text{atm}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$$</div>
+            <div class="latex-block">$$N_A = 6.022 \times 10^{23}\ \text{mol}^{-1}$$</div>
+            <div class="latex-block">$$h = 6.626 \times 10^{-34}\ \text{J}\cdot\text{s}, \quad c = 2.998 \times 10^8\ \text{m}\cdot\text{s}^{-1}$$</div>
+            <div class="latex-block">$$1\ \text{eV} = 1.602 \times 10^{-19}\ \text{J}$$</div>
           </div>
           <div class="formula-card">
             <h4>Statistics — Core Formulas</h4>
-            <code>Mean: x̄ = (1/n) Σ xᵢ
-Variance: s² = (1/n) Σ (xᵢ - x̄)²
-Covariance: Cov(X,Y) = (1/n) Σ xᵢyᵢ - x̄ȳ
-Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
+            <div class="latex-block">$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$</div>
+            <div class="latex-block">$$s^2 = \frac{1}{n}\sum_{i=1}^{n} (x_i - \bar{x})^2$$</div>
+            <div class="latex-block">$$\operatorname{Cov}(X,Y) = \frac{1}{n}\sum_{i=1}^{n} x_i y_i - \bar{x}\bar{y}$$</div>
+            <div class="latex-block">$$r = \frac{\operatorname{Cov}(X,Y)}{\sigma_X \cdot \sigma_Y}$$</div>
           </div>
         </div>
       </div>
@@ -464,14 +458,14 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
   <script src="lab3d.js?v=all1"></script>
   <script src="periodic.js?v=all1"></script>
   <script src="projectile.js?v=all1"></script>
-  <script src="analysis.js?v=all1"></script>
-  <script src="physics_extra.js?v=all1"></script>
-  <script src="math_extra.js?v=all1"></script>
-  <script src="chem_games.js?v=all1"></script>
-  <script src="study_tools.js?v=all1"></script>
+  <script src="analysis.js?v=katex1"></script>
+  <script src="physics_extra.js?v=katex1"></script>
+  <script src="math_extra.js?v=katex1"></script>
+  <script src="chem_games.js?v=katex1"></script>
+  <script src="study_tools.js?v=katex1"></script>
   <script src="calculator.js?v=calc2"></script>
-  <script src="gamify.js?v=all1"></script>
-  <script src="app.js?v=all1"></script>
+  <script src="gamify.js?v=katex1"></script>
+  <script src="app.js?v=katex1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
