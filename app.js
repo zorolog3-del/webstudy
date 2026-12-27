@@ -147,6 +147,9 @@ function selectView(view) {
   if (state.view === "periodic" && view !== "periodic" && window.PeriodicLab) {
     window.PeriodicLab.unmount();
   }
+  if (state.view === "projectile" && view !== "projectile" && window.ProjectileLab) {
+    window.ProjectileLab.unmount();
+  }
   state.view = view;
   state.activeCategory = "All";
   renderSidebar();
@@ -374,6 +377,15 @@ function renderMain() {
       window.PeriodicLab.mount(main);
     } else {
       main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>Periodic Table file (<code>periodic.js</code>) is missing</h3><p style="color:var(--subtext-0); margin-top:8px;">Upload <code>periodic.js</code> to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
+    }
+    return;
+  }
+
+  if (state.view === "projectile") {
+    if (window.ProjectileLab) {
+      window.ProjectileLab.mount(main);
+    } else {
+      main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>Projectile Lab file (<code>projectile.js</code>) is missing</h3><p style="color:var(--subtext-0); margin-top:8px;">Upload <code>projectile.js</code> to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
     }
     return;
   }
@@ -657,6 +669,75 @@ function submitFileUpload() {
     }
   };
   reader.readAsDataURL(file);
+}
+
+// Study Roulette (Random Unstudied Exercise Picker)
+let rouletteFilter = "td_exam";
+let roulettePick = null;
+
+function openRoulette() {
+  openModal("rouletteModal");
+  spinRoulette();
+}
+
+function setRouletteFilter(mode, btn) {
+  rouletteFilter = mode;
+  document.querySelectorAll("#rouletteModal .tab-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  spinRoulette();
+}
+
+function spinRoulette() {
+  const card = document.getElementById("rouletteCard");
+  const openBtn = document.getElementById("rouletteOpenBtn");
+  const focusBtn = document.getElementById("rouletteFocusBtn");
+  const pool = getAllFiles().filter((f) => {
+    if (state.completed.has(f.id)) return false;
+    if (rouletteFilter === "td_exam") return f.category === "Tutorial Works" || f.category === "Exams & Quizzes";
+    if (rouletteFilter === "exams") return f.category === "Exams & Quizzes";
+    return true;
+  });
+
+  if (!pool.length) {
+    roulettePick = null;
+    card.innerHTML = `<strong style="color:var(--green);">All caught up!</strong><p style="font-size:13px; color:var(--subtext-0); margin-top:6px;">You've completed every file in this filter.</p>`;
+    openBtn.style.display = "none";
+    focusBtn.style.display = "none";
+    return;
+  }
+
+  card.classList.remove("roulette-reveal");
+  let ticks = 0;
+  const spinTimer = setInterval(() => {
+    const temp = pool[Math.floor(Math.random() * pool.length)];
+    card.innerHTML = `
+      <div class="roulette-tag">${temp.subject} • ${temp.category}</div>
+      <div class="roulette-title" style="opacity:0.65;">${temp.title}</div>
+    `;
+    ticks++;
+    if (ticks >= 7) {
+      clearInterval(spinTimer);
+      roulettePick = pool[Math.floor(Math.random() * pool.length)];
+      card.innerHTML = `
+        <div class="roulette-tag" style="color:var(--${roulettePick.accent})">${roulettePick.subject} • ${roulettePick.category}</div>
+        <div class="roulette-title">${roulettePick.title}</div>
+        <div style="font-size:11.5px; color:var(--subtext-0); margin-top:8px;">${roulettePick.ext.toUpperCase()} • ${roulettePick.size}</div>
+      `;
+      card.classList.add("roulette-reveal");
+      openBtn.style.display = "inline-flex";
+      focusBtn.style.display = "inline-flex";
+    }
+  }, 55);
+}
+
+function openRoulettePick(startTimer) {
+  if (!roulettePick) return;
+  closeModal("rouletteModal");
+  openViewer(roulettePick);
+  if (startTimer && !pomoRunning) {
+    setPomodoroMode(25, "Focus");
+    togglePomodoro();
+  }
 }
 
 // Init

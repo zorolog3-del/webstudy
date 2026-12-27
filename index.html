@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=pt1" />
+  <link rel="stylesheet" href="styles.css?v=pr1" />
 </head>
 <body>
   <div class="app-shell">
@@ -38,6 +38,11 @@
         <button class="pill-btn" onclick="openModal('formulasModal')">
           <i data-lucide="sparkles" width="16" height="16"></i>
           <span>Formulas</span>
+        </button>
+
+        <button class="pill-btn" style="border-color:color-mix(in srgb, var(--accent) 45%, transparent);" onclick="openRoulette()">
+          <i data-lucide="compass" width="16" height="16" style="color:var(--accent)"></i>
+          <span>Roulette</span>
         </button>
 
         <select id="themeSelect" class="theme-select" title="Human-Made Theme">
@@ -89,6 +94,13 @@
               <span>Periodic Table</span>
             </div>
             <span class="nav-badge" style="color:var(--green);">118</span>
+          </div>
+          <div class="nav-item" data-view="projectile" onclick="selectView('projectile')">
+            <div class="nav-item-left">
+              <i data-lucide="trending-up" width="16" height="16" style="color:var(--yellow)"></i>
+              <span>Projectile Lab</span>
+            </div>
+            <span class="nav-badge" style="color:var(--yellow);">2D</span>
           </div>
         </div>
       </div>
@@ -256,9 +268,37 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
     </div>
   </div>
 
+  <!-- Study Roulette Modal -->
+  <div id="rouletteModal" class="modal-backdrop">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <strong>Study Roulette — Random Practice</strong>
+        <button class="icon-btn" onclick="closeModal('rouletteModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div class="tabs" style="justify-content:center; margin-bottom:16px;">
+          <button class="tab-btn active" id="rFiltTD" onclick="setRouletteFilter('td_exam', this)">TD & Exams</button>
+          <button class="tab-btn" id="rFiltExam" onclick="setRouletteFilter('exams', this)">Exams Only</button>
+          <button class="tab-btn" id="rFiltAll" onclick="setRouletteFilter('all', this)">Any Unstudied</button>
+        </div>
+        <div id="rouletteCard" class="roulette-card">
+          <div style="font-size:12px; color:var(--subtext-0);">Click spin to pick your next challenge!</div>
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <button class="pill-btn" style="background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);" onclick="spinRoulette()">Spin Again</button>
+          <button id="rouletteOpenBtn" class="pill-btn" style="display:none;" onclick="openRoulettePick(false)">Open File</button>
+          <button id="rouletteFocusBtn" class="pill-btn" style="display:none; border-color:var(--green);" onclick="openRoulettePick(true)">Open + Start 25m</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="data.js"></script>
-  <script src="lab3d.js?v=pt1"></script>
-  <script src="periodic.js?v=pt1"></script>
-  <script src="app.js?v=pt1"></script>
+  <script src="lab3d.js?v=pr1"></script>
+  <script src="periodic.js?v=pr1"></script>
+  <script src="projectile.js?v=pr1"></script>
+  <script src="app.js?v=pr1"></script>
 </body>
 </html>
