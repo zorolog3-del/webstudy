@@ -114,6 +114,7 @@ function updateBadges() {
   document.getElementById("bookmarksCountBadge").textContent = String(state.bookmarks.size);
   const examCount = all.filter((f) => f.category === "Exams & Quizzes").length;
   document.getElementById("examsCountBadge").textContent = String(examCount);
+  if (window.Gamify) window.Gamify.updateHeader();
 }
 
 function renderSidebar() {
@@ -386,6 +387,15 @@ function renderMain() {
       window.ProjectileLab.mount(main);
     } else {
       main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>Projectile Lab file (<code>projectile.js</code>) is missing</h3><p style="color:var(--subtext-0); margin-top:8px;">Upload <code>projectile.js</code> to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
+    }
+    return;
+  }
+
+  if (state.view === "ranks") {
+    if (window.Gamify) {
+      window.Gamify.mount(main);
+    } else {
+      main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>Gamification file (<code>gamify.js</code>) is missing</h3><p style="color:var(--subtext-0); margin-top:8px;">Upload <code>gamify.js</code> to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
     }
     return;
   }

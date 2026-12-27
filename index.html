@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=calc1" />
+  <link rel="stylesheet" href="styles.css?v=xp1" />
 </head>
 <body>
   <div class="app-shell">
@@ -25,6 +25,11 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="pill-btn" onclick="selectView('ranks')" title="Your XP & Rank">
+          <i data-lucide="star" width="15" height="15" style="color:var(--yellow)"></i>
+          <span id="xpTopLabel" style="font-family:'Cascadia Code',monospace; font-size:12px;">Lv.1 • 0 XP</span>
+        </button>
+
         <button id="pomodoroTopBtn" class="pill-btn" onclick="openModal('pomodoroModal')">
           <i data-lucide="timer" width="16" height="16"></i>
           <span id="topTimerText">25:00</span>
@@ -106,6 +111,13 @@
               <span>Projectile Lab</span>
             </div>
             <span class="nav-badge" style="color:var(--yellow);">2D</span>
+          </div>
+          <div class="nav-item" data-view="ranks" onclick="selectView('ranks')">
+            <div class="nav-item-left">
+              <i data-lucide="sparkles" width="16" height="16" style="color:var(--accent-2)"></i>
+              <span>Ranks & Badges</span>
+            </div>
+            <span class="nav-badge" id="ranksBadge" style="color:var(--accent-2);">0/8</span>
           </div>
         </div>
       </div>
@@ -321,10 +333,11 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
   </div>
 
   <script src="data.js"></script>
-  <script src="lab3d.js?v=calc1"></script>
-  <script src="periodic.js?v=calc1"></script>
-  <script src="projectile.js?v=calc1"></script>
-  <script src="calculator.js?v=calc1"></script>
-  <script src="app.js?v=calc1"></script>
+  <script src="lab3d.js?v=xp1"></script>
+  <script src="periodic.js?v=xp1"></script>
+  <script src="projectile.js?v=xp1"></script>
+  <script src="calculator.js?v=xp1"></script>
+  <script src="gamify.js?v=xp1"></script>
+  <script src="app.js?v=xp1"></script>
 </body>
 </html>
