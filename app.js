@@ -144,6 +144,9 @@ function selectView(view) {
   if (state.view === "lab3d" && view !== "lab3d" && window.Lab3D) {
     window.Lab3D.unmount();
   }
+  if (state.view === "periodic" && view !== "periodic" && window.PeriodicLab) {
+    window.PeriodicLab.unmount();
+  }
   state.view = view;
   state.activeCategory = "All";
   renderSidebar();
@@ -362,6 +365,15 @@ function renderMain() {
       window.Lab3D.mount(main);
     } else {
       main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>3D Lab file (<code>lab3d.js</code>) is missing or cached</h3><p style="color:var(--subtext-0); margin-top:8px;">Make sure <code>lab3d.js</code> is uploaded to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
+    }
+    return;
+  }
+
+  if (state.view === "periodic") {
+    if (window.PeriodicLab) {
+      window.PeriodicLab.mount(main);
+    } else {
+      main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>Periodic Table file (<code>periodic.js</code>) is missing</h3><p style="color:var(--subtext-0); margin-top:8px;">Upload <code>periodic.js</code> to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
     }
     return;
   }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=3d1" />
+  <link rel="stylesheet" href="styles.css?v=pt1" />
 </head>
 <body>
   <div class="app-shell">
@@ -82,6 +82,13 @@
               <span>3D Science Lab</span>
             </div>
             <span class="nav-badge" style="color:var(--accent);">4</span>
+          </div>
+          <div class="nav-item" data-view="periodic" onclick="selectView('periodic')">
+            <div class="nav-item-left">
+              <i data-lucide="flask-conical" width="16" height="16" style="color:var(--green)"></i>
+              <span>Periodic Table</span>
+            </div>
+            <span class="nav-badge" style="color:var(--green);">118</span>
           </div>
         </div>
       </div>
@@ -250,7 +257,8 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
   </div>
 
   <script src="data.js"></script>
-  <script src="lab3d.js?v=3d1"></script>
-  <script src="app.js?v=3d1"></script>
+  <script src="lab3d.js?v=pt1"></script>
+  <script src="periodic.js?v=pt1"></script>
+  <script src="app.js?v=pt1"></script>
 </body>
 </html>
