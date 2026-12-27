@@ -160,6 +160,15 @@ function selectView(view) {
   if (state.view === "projectile" && view !== "projectile" && window.ProjectileLab) {
     window.ProjectileLab.unmount();
   }
+  if ((state.view === "functions" || state.view === "sequences") && window.AnalysisLab) {
+    window.AnalysisLab.unmount();
+  }
+  if (["pendulum", "collisions", "slit"].includes(state.view) && window.PhysicsExtra) {
+    window.PhysicsExtra.unmount();
+  }
+  if (["vectors", "shapes", "matrix"].includes(state.view) && window.MathExtra) {
+    window.MathExtra.unmount();
+  }
   state.view = view;
   state.activeCategory = "All";
   toggleMobileSidebar(false);
@@ -424,6 +433,27 @@ function renderMain() {
     }
     return;
   }
+
+  if (state.view === "sequences") {
+    if (window.AnalysisLab) window.AnalysisLab.mountSequences(main);
+    return;
+  }
+
+  if (state.view === "functions") {
+    if (window.AnalysisLab) window.AnalysisLab.mountFunctions(main);
+    return;
+  }
+
+  if (state.view === "pendulum" && window.PhysicsExtra) { window.PhysicsExtra.mountPendulum(main); return; }
+  if (state.view === "collisions" && window.PhysicsExtra) { window.PhysicsExtra.mountCollisions(main); return; }
+  if (state.view === "slit" && window.PhysicsExtra) { window.PhysicsExtra.mountSlit(main); return; }
+  if (state.view === "matrix" && window.MathExtra) { window.MathExtra.mountMatrix(main); return; }
+  if (state.view === "vectors" && window.MathExtra) { window.MathExtra.mountVectors(main); return; }
+  if (state.view === "shapes" && window.MathExtra) { window.MathExtra.mountShapes(main); return; }
+  if (state.view === "guesser" && window.ChemGames) { window.ChemGames.mountGuesser(main); return; }
+  if (state.view === "builder" && window.ChemGames) { window.ChemGames.mountBuilder(main); return; }
+  if (state.view === "split" && window.StudyTools) { window.StudyTools.mountSplit(main); return; }
+  if (state.view === "voice" && window.StudyTools) { window.StudyTools.mountVoice(main); return; }
 
   if (state.view === "ranks") {
     if (window.Gamify) {

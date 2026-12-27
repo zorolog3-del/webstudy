@@ -1867,3 +1867,177 @@ h2, h3, .brand-text h1 {
     text-align: center;
   }
 }
+
+/* Analysis 1 Labs: Sequences & Functions */
+.ana-toolbar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--surface-0);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ana-input {
+  flex: 1;
+  min-width: 180px;
+  background: var(--bg-base);
+  border: 1px solid var(--surface-1);
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.ana-input:focus {
+  border-color: var(--accent);
+}
+
+.ana-presets {
+  padding: 12px 18px;
+  border-top: 1px solid var(--surface-0);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ana-table {
+  padding: 0 18px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ana-chip {
+  font-family: 'Cascadia Code', monospace;
+  font-size: 11.5px;
+  background: var(--bg-base);
+  border: 1px solid var(--surface-0);
+  color: var(--subtext-1);
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.ana-chip strong {
+  color: var(--accent);
+}
+
+/* Matrix Lab */
+.mat-input-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.mat-input-grid input {
+  background: var(--bg-base);
+  border: 1px solid var(--surface-1);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  font-family: 'Cascadia Code', monospace;
+  font-size: 14px;
+  outline: none;
+}
+
+.mat-input-grid input:focus { border-color: var(--accent); }
+
+.mat-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mat-box {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.mat-row {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  font-family: 'Cascadia Code', monospace;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+/* Chemistry Games */
+.chem-opts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 12px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.chem-opt-btn {
+  background: var(--bg-base);
+  border: 1px solid var(--surface-1);
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.chem-opt-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.chem-opt-btn strong { font-size: 24px; font-family: 'Cascadia Code', monospace; }
+.chem-opt-btn span { font-size: 12.5px; color: var(--subtext-0); }
+.chem-opt-btn.correct { border-color: var(--green); background: color-mix(in srgb, var(--green) 16%, var(--bg-base)); }
+.chem-opt-btn.wrong { border-color: var(--red); background: color-mix(in srgb, var(--red) 16%, var(--bg-base)); }
+
+.atom-builder-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.atom-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-base);
+  border: 1px solid var(--surface-0);
+  border-radius: 12px;
+}
+
+/* Split Viewer */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.split-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.split-frame {
+  width: 100%;
+  height: 70vh;
+  border: 1px solid var(--surface-1);
+  border-radius: 12px;
+  background: #fff;
+}
+
+@media (max-width: 860px) {
+  .atom-builder-grid, .split-grid { grid-template-columns: 1fr; }
+  .split-frame { height: 50dvh; }
+}
