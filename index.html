@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=pr1" />
+  <link rel="stylesheet" href="styles.css?v=calc1" />
 </head>
 <body>
   <div class="app-shell">
@@ -38,6 +38,11 @@
         <button class="pill-btn" onclick="openModal('formulasModal')">
           <i data-lucide="sparkles" width="16" height="16"></i>
           <span>Formulas</span>
+        </button>
+
+        <button class="pill-btn" onclick="window.CalcApp.open()">
+          <i data-lucide="cpu" width="16" height="16"></i>
+          <span>Calc</span>
         </button>
 
         <button class="pill-btn" style="border-color:color-mix(in srgb, var(--accent) 45%, transparent);" onclick="openRoulette()">
@@ -295,10 +300,31 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
     </div>
   </div>
 
+  <!-- Advanced Scientific Calculator Modal -->
+  <div id="calcModal" class="modal-backdrop">
+    <div class="modal-panel narrow" style="max-width:520px;">
+      <div class="modal-header">
+        <strong>Scientific & Engineering Calculator</strong>
+        <button class="icon-btn" onclick="closeModal('calcModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" style="justify-content:center; margin-bottom:14px;">
+          <button class="tab-btn active" onclick="window.CalcApp.setTab('sci', this)">Scientific</button>
+          <button class="tab-btn" onclick="window.CalcApp.setTab('eq', this)">Equations</button>
+          <button class="tab-btn" onclick="window.CalcApp.setTab('base', this)">Base Converter</button>
+        </div>
+        <div id="calcTabBody"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="data.js"></script>
-  <script src="lab3d.js?v=pr1"></script>
-  <script src="periodic.js?v=pr1"></script>
-  <script src="projectile.js?v=pr1"></script>
-  <script src="app.js?v=pr1"></script>
+  <script src="lab3d.js?v=calc1"></script>
+  <script src="periodic.js?v=calc1"></script>
+  <script src="projectile.js?v=calc1"></script>
+  <script src="calculator.js?v=calc1"></script>
+  <script src="app.js?v=calc1"></script>
 </body>
 </html>

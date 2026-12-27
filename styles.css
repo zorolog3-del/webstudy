@@ -1259,3 +1259,183 @@ h2, h3, .brand-text h1 {
   font-weight: 700;
   color: var(--text);
 }
+
+/* Advanced Scientific Calculator */
+.calc-display {
+  background: var(--bg-crust);
+  border: 1px solid var(--surface-1);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  text-align: right;
+}
+
+.calc-display-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.calc-mem {
+  font-size: 11px;
+  color: var(--yellow);
+  font-family: 'Cascadia Code', monospace;
+}
+
+.calc-mini-btn {
+  background: var(--surface-0);
+  color: var(--subtext-1);
+  border: 1px solid var(--surface-1);
+  border-radius: 7px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Cascadia Code', monospace;
+}
+.calc-mini-btn:hover { border-color: var(--accent); color: var(--text); }
+
+.calc-expr {
+  font-family: 'Cascadia Code', monospace;
+  font-size: 14px;
+  color: var(--subtext-0);
+  min-height: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-res {
+  font-family: 'Cascadia Code', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-grid-sci {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.calc-key {
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-0);
+  background: var(--bg-base);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.calc-key:hover { border-color: var(--accent); background: var(--surface-0); }
+.calc-key:active { transform: scale(0.95); }
+.calc-key.fn { font-size: 12px; color: var(--subtext-1); background: var(--bg-mantle); }
+.calc-key.num { font-size: 14.5px; font-weight: 700; }
+.calc-key.op { color: var(--teal); font-size: 16px; }
+.calc-key.warn { color: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--bg-base)); }
+.calc-key.eq { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-size: 18px; }
+
+.calc-hist-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-0);
+}
+
+.calc-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.calc-hist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--surface-0);
+  border-radius: 8px;
+  color: var(--subtext-1);
+  font-size: 12px;
+  font-family: 'Cascadia Code', monospace;
+  cursor: pointer;
+}
+.calc-hist-item:hover { border-color: var(--accent); }
+.calc-hist-item strong { color: var(--accent); }
+
+.calc-panel-box {
+  background: var(--bg-base);
+  border: 1px solid var(--surface-0);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.calc-panel-box h4 {
+  font-size: 13.5px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.calc-eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.calc-eq-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--subtext-1);
+  font-family: 'Cascadia Code', monospace;
+}
+
+.calc-eq-row input, .calc-base-grid input {
+  background: var(--bg-mantle);
+  border: 1px solid var(--surface-1);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-family: 'Cascadia Code', monospace;
+  font-size: 13px;
+  outline: none;
+}
+
+.calc-eq-row input { width: 72px; }
+.calc-eq-row input:focus, .calc-base-grid input:focus { border-color: var(--accent); }
+
+.calc-eq-out {
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--bg-crust);
+  border: 1px solid var(--surface-0);
+  border-radius: 10px;
+  font-family: 'Cascadia Code', monospace;
+  font-size: 12.5px;
+  color: var(--green);
+}
+
+.calc-base-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.calc-base-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--subtext-1);
+}
