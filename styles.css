@@ -935,3 +935,94 @@ h2, h3, .brand-text h1 {
   .sidebar { border-right: none; border-bottom: 1px solid var(--surface-0); max-height: 220px; }
   .hero-card { flex-direction: column; align-items: flex-start; }
 }
+
+/* Interactive 3D Science Lab */
+.lab3d-card {
+  background: color-mix(in srgb, var(--bg-mantle) 90%, transparent);
+  border: 1px solid var(--surface-1);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.lab3d-stage {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  background: radial-gradient(circle at 50% 45%, var(--aura-1), transparent 65%), var(--bg-crust);
+  cursor: grab;
+}
+
+.lab3d-stage:active {
+  cursor: grabbing;
+}
+
+#lab3dCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lab3d-hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab3d-chip {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-mantle) 80%, transparent);
+  border: 1px solid var(--surface-1);
+  color: var(--accent);
+}
+
+.lab3d-formula {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-mantle) 80%, transparent);
+  border: 1px solid var(--surface-1);
+  color: var(--text);
+}
+
+.lab3d-controls {
+  padding: 18px 22px;
+  border-top: 1px solid var(--surface-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.lab3d-info h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.lab3d-info p {
+  font-size: 13px;
+  color: var(--subtext-0);
+  max-width: 520px;
+  line-height: 1.5;
+}
+
+.lab3d-subbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}

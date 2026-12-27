@@ -141,6 +141,9 @@ function renderSidebar() {
 }
 
 function selectView(view) {
+  if (state.view === "lab3d" && view !== "lab3d" && window.Lab3D) {
+    window.Lab3D.unmount();
+  }
   state.view = view;
   state.activeCategory = "All";
   renderSidebar();
@@ -351,6 +354,11 @@ function renderMain() {
       ${renderFileRows(files)}
     `;
     lucide.createIcons();
+    return;
+  }
+
+  if (state.view === "lab3d" && window.Lab3D) {
+    window.Lab3D.mount(main);
     return;
   }
 
