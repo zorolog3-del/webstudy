@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=th2" />
+  <link rel="stylesheet" href="styles.css?v=ux1" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.renderMath && window.renderMath(document.body)"></script>
@@ -38,9 +38,9 @@
         </div>
       </div>
 
-      <div class="search-box">
+      <div class="search-box" onclick="window.AtelierUX && window.AtelierUX.openCommandPalette()" style="cursor:pointer;">
         <i data-lucide="search" class="search-icon" width="16" height="16"></i>
-        <input id="searchInput" type="text" placeholder="Search courses, TDs, PWs, exams..." />
+        <input id="searchInput" type="text" placeholder="Search inside PDFs, tools, themes..." readonly style="cursor:pointer;" />
         <span class="kbd">Ctrl K</span>
       </div>
 
@@ -83,7 +83,12 @@
           <span id="ambientBtnLabel" style="font-size:12px;">BG: Stars</span>
         </button>
 
-        <select id="themeSelect" class="theme-select" title="Artistic & Historical Themes">
+        <button class="pill-btn" onclick="window.AtelierUX && window.AtelierUX.openThemeGallery()" title="Visual Theme Gallery">
+          <i data-lucide="sparkles" width="14" height="14" style="color:var(--accent)"></i>
+          <span id="themeBtnLabel" style="font-size:12px;">Newton</span>
+        </button>
+
+        <select id="themeSelect" class="theme-select" style="display:none;" title="Artistic & Historical Themes">
           <option value="newton-midnight">Newton Midnight (Default)</option>
           <option value="newton-parchment">Newton 1687 Parchment</option>
           <option value="archimedes-bath">Archimedes Bath</option>
@@ -100,142 +105,124 @@
       </div>
     </header>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Collapsible Accordion Groups) -->
     <aside class="sidebar">
-      <div>
-        <div class="sidebar-section-title">Workspace</div>
+      <div class="nav-group" data-group="workspace">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('workspace')">
+          <span>Workspace</span><span class="grp-chev">▾</span>
+        </button>
         <div class="nav-list">
           <div class="nav-item active" data-view="dashboard" onclick="selectView('dashboard')">
-            <div class="nav-item-left">
-              <i data-lucide="layout-dashboard" width="16" height="16"></i>
-              <span>Dashboard</span>
-            </div>
+            <div class="nav-item-left"><i data-lucide="layout-dashboard" width="16" height="16"></i><span>Dashboard</span></div>
             <span class="nav-badge" id="overallPctBadge">0%</span>
           </div>
           <div class="nav-item" data-view="bookmarks" onclick="selectView('bookmarks')">
-            <div class="nav-item-left">
-              <i data-lucide="star" width="16" height="16"></i>
-              <span>Bookmarked</span>
-            </div>
+            <div class="nav-item-left"><i data-lucide="star" width="16" height="16"></i><span>Bookmarked</span></div>
             <span class="nav-badge" id="bookmarksCountBadge">0</span>
           </div>
           <div class="nav-item" data-view="exams" onclick="selectView('exams')">
-            <div class="nav-item-left">
-              <i data-lucide="graduation-cap" width="16" height="16"></i>
-              <span>All Exams & Quizzes</span>
-            </div>
+            <div class="nav-item-left"><i data-lucide="graduation-cap" width="16" height="16"></i><span>All Exams &amp; Quizzes</span></div>
             <span class="nav-badge" id="examsCountBadge">0</span>
           </div>
-          <div class="nav-item" data-view="lab3d" onclick="selectView('lab3d')">
-            <div class="nav-item-left">
-              <i data-lucide="atom" width="16" height="16" style="color:var(--accent)"></i>
-              <span>3D Science Lab</span>
-            </div>
-            <span class="nav-badge" style="color:var(--accent);">4</span>
-          </div>
-          <div class="nav-item" data-view="periodic" onclick="selectView('periodic')">
-            <div class="nav-item-left">
-              <i data-lucide="flask-conical" width="16" height="16" style="color:var(--green)"></i>
-              <span>Periodic Table</span>
-            </div>
-            <span class="nav-badge" style="color:var(--green);">118</span>
-          </div>
-          <div class="nav-item" data-view="projectile" onclick="selectView('projectile')">
-            <div class="nav-item-left">
-              <i data-lucide="trending-up" width="16" height="16" style="color:var(--yellow)"></i>
-              <span>Projectile Lab</span>
-            </div>
-            <span class="nav-badge" style="color:var(--yellow);">2D</span>
-          </div>
-          <div class="nav-item" data-view="sequences" onclick="selectView('sequences')">
-            <div class="nav-item-left">
-              <i data-lucide="bar-chart-3" width="16" height="16" style="color:var(--accent-2)"></i>
-              <span>Sequences (uₙ)</span>
-            </div>
-            <span class="nav-badge" style="color:var(--accent-2);">ANA1</span>
-          </div>
-          <div class="nav-item" data-view="functions" onclick="selectView('functions')">
-            <div class="nav-item-left">
-              <i data-lucide="sigma" width="16" height="16" style="color:var(--teal)"></i>
-              <span>Functions & ∞</span>
-            </div>
-            <span class="nav-badge" style="color:var(--teal);">∞</span>
-          </div>
-          <div class="nav-item" data-view="pendulum" onclick="selectView('pendulum')">
-            <div class="nav-item-left">
-              <i data-lucide="timer" width="16" height="16" style="color:var(--yellow)"></i>
-              <span>Pendulum Lab</span>
-            </div>
-            <span class="nav-badge">PHY</span>
-          </div>
-          <div class="nav-item" data-view="collisions" onclick="selectView('collisions')">
-            <div class="nav-item-left">
-              <i data-lucide="trending-up" width="16" height="16" style="color:var(--red)"></i>
-              <span>Collisions Lab</span>
-            </div>
-            <span class="nav-badge">PHY</span>
-          </div>
-          <div class="nav-item" data-view="matrix" onclick="selectView('matrix')">
-            <div class="nav-item-left">
-              <i data-lucide="cpu" width="16" height="16" style="color:var(--blue)"></i>
-              <span>Matrix Lab</span>
-            </div>
-            <span class="nav-badge">ALG</span>
-          </div>
-          <div class="nav-item" data-view="vectors" onclick="selectView('vectors')">
-            <div class="nav-item-left">
-              <i data-lucide="compass" width="16" height="16" style="color:var(--accent)"></i>
-              <span>3D Vector Lab</span>
-            </div>
-            <span class="nav-badge">ℝ³</span>
-          </div>
-          <div class="nav-item" data-view="shapes" onclick="selectView('shapes')">
-            <div class="nav-item-left">
-              <i data-lucide="layout-dashboard" width="16" height="16" style="color:var(--peach)"></i>
-              <span>3D Shapes</span>
-            </div>
-            <span class="nav-badge">TD1</span>
-          </div>
-          <div class="nav-item" data-view="guesser" onclick="selectView('guesser')">
-            <div class="nav-item-left">
-              <i data-lucide="flask-conical" width="16" height="16" style="color:var(--green)"></i>
-              <span>Element Guesser</span>
-            </div>
-            <span class="nav-badge">CHM</span>
-          </div>
-          <div class="nav-item" data-view="builder" onclick="selectView('builder')">
-            <div class="nav-item-left">
-              <i data-lucide="atom" width="16" height="16" style="color:var(--red)"></i>
-              <span>Build an Atom</span>
-            </div>
-            <span class="nav-badge">CHM</span>
-          </div>
-          <div class="nav-item" data-view="split" onclick="selectView('split')">
-            <div class="nav-item-left">
-              <i data-lucide="book-open" width="16" height="16" style="color:var(--subtext-1)"></i>
-              <span>Split Viewer</span>
-            </div>
-            <span class="nav-badge">2×</span>
-          </div>
-          <div class="nav-item" data-view="voice" onclick="selectView('voice')">
-            <div class="nav-item-left">
-              <i data-lucide="sparkles" width="16" height="16" style="color:var(--pink)"></i>
-              <span>Voice Notes</span>
-            </div>
-            <span class="nav-badge">REC</span>
-          </div>
           <div class="nav-item" data-view="ranks" onclick="selectView('ranks')">
-            <div class="nav-item-left">
-              <i data-lucide="sparkles" width="16" height="16" style="color:var(--accent-2)"></i>
-              <span>Ranks & Badges</span>
-            </div>
+            <div class="nav-item-left"><i data-lucide="sparkles" width="16" height="16" style="color:var(--accent-2)"></i><span>Ranks &amp; Badges</span></div>
             <span class="nav-badge" id="ranksBadge" style="color:var(--accent-2);">0/8</span>
           </div>
         </div>
       </div>
 
-      <div>
-        <div class="sidebar-section-title">Subjects (11)</div>
+      <div class="nav-group" data-group="physics">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('physics')">
+          <span>Physics &amp; 3D Labs</span><span class="grp-chev">▾</span>
+        </button>
+        <div class="nav-list">
+          <div class="nav-item" data-view="lab3d" onclick="selectView('lab3d')">
+            <div class="nav-item-left"><i data-lucide="atom" width="16" height="16" style="color:var(--accent)"></i><span>3D Science Lab</span></div>
+            <span class="nav-badge" style="color:var(--accent);">4</span>
+          </div>
+          <div class="nav-item" data-view="projectile" onclick="selectView('projectile')">
+            <div class="nav-item-left"><i data-lucide="trending-up" width="16" height="16" style="color:var(--yellow)"></i><span>Projectile Lab</span></div>
+            <span class="nav-badge">2D</span>
+          </div>
+          <div class="nav-item" data-view="pendulum" onclick="selectView('pendulum')">
+            <div class="nav-item-left"><i data-lucide="timer" width="16" height="16" style="color:var(--yellow)"></i><span>Pendulum Lab</span></div>
+            <span class="nav-badge">PHY</span>
+          </div>
+          <div class="nav-item" data-view="collisions" onclick="selectView('collisions')">
+            <div class="nav-item-left"><i data-lucide="trending-up" width="16" height="16" style="color:var(--red)"></i><span>Collisions Lab</span></div>
+            <span class="nav-badge">PHY</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="math">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('math')">
+          <span>Math &amp; Geometry</span><span class="grp-chev">▾</span>
+        </button>
+        <div class="nav-list">
+          <div class="nav-item" data-view="sequences" onclick="selectView('sequences')">
+            <div class="nav-item-left"><i data-lucide="bar-chart-3" width="16" height="16" style="color:var(--accent-2)"></i><span>Sequences (uₙ)</span></div>
+            <span class="nav-badge">ANA1</span>
+          </div>
+          <div class="nav-item" data-view="functions" onclick="selectView('functions')">
+            <div class="nav-item-left"><i data-lucide="sigma" width="16" height="16" style="color:var(--teal)"></i><span>Functions &amp; ∞</span></div>
+            <span class="nav-badge">∞</span>
+          </div>
+          <div class="nav-item" data-view="matrix" onclick="selectView('matrix')">
+            <div class="nav-item-left"><i data-lucide="cpu" width="16" height="16" style="color:var(--blue)"></i><span>Matrix Lab</span></div>
+            <span class="nav-badge">ALG</span>
+          </div>
+          <div class="nav-item" data-view="vectors" onclick="selectView('vectors')">
+            <div class="nav-item-left"><i data-lucide="compass" width="16" height="16" style="color:var(--accent)"></i><span>3D Vector Lab</span></div>
+            <span class="nav-badge">ℝ³</span>
+          </div>
+          <div class="nav-item" data-view="shapes" onclick="selectView('shapes')">
+            <div class="nav-item-left"><i data-lucide="layout-dashboard" width="16" height="16" style="color:var(--peach)"></i><span>3D Shapes</span></div>
+            <span class="nav-badge">TD1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="chem">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('chem')">
+          <span>Chemistry</span><span class="grp-chev">▾</span>
+        </button>
+        <div class="nav-list">
+          <div class="nav-item" data-view="periodic" onclick="selectView('periodic')">
+            <div class="nav-item-left"><i data-lucide="flask-conical" width="16" height="16" style="color:var(--green)"></i><span>Periodic Table</span></div>
+            <span class="nav-badge" style="color:var(--green);">118</span>
+          </div>
+          <div class="nav-item" data-view="guesser" onclick="selectView('guesser')">
+            <div class="nav-item-left"><i data-lucide="flask-conical" width="16" height="16" style="color:var(--green)"></i><span>Element Guesser</span></div>
+            <span class="nav-badge">CHM</span>
+          </div>
+          <div class="nav-item" data-view="builder" onclick="selectView('builder')">
+            <div class="nav-item-left"><i data-lucide="atom" width="16" height="16" style="color:var(--red)"></i><span>Build an Atom</span></div>
+            <span class="nav-badge">CHM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="tools">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('tools')">
+          <span>Study Tools</span><span class="grp-chev">▾</span>
+        </button>
+        <div class="nav-list">
+          <div class="nav-item" data-view="split" onclick="selectView('split')">
+            <div class="nav-item-left"><i data-lucide="book-open" width="16" height="16" style="color:var(--subtext-1)"></i><span>Split Viewer</span></div>
+            <span class="nav-badge">2×</span>
+          </div>
+          <div class="nav-item" data-view="voice" onclick="selectView('voice')">
+            <div class="nav-item-left"><i data-lucide="sparkles" width="16" height="16" style="color:var(--pink)"></i><span>Voice Notes</span></div>
+            <span class="nav-badge">REC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="subjects">
+        <button class="sidebar-group-btn" onclick="window.AtelierUX && window.AtelierUX.toggleGroup('subjects')">
+          <span>Subjects (11)</span><span class="grp-chev">▾</span>
+        </button>
         <div class="nav-list" id="subjectNavList"></div>
       </div>
     </aside>
@@ -467,20 +454,49 @@
     </div>
   </div>
 
+  <!-- Visual Theme Gallery Modal -->
+  <div id="themeModal" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:860px;">
+      <div class="modal-header">
+        <strong>Visual Theme Gallery (12 Editions)</strong>
+        <button class="icon-btn" onclick="closeModal('themeModal')">
+          <i data-lucide="x" width="14" height="14"></i> Close
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="themeGalleryGrid" class="tg-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette & Deep PDF Search Modal (Ctrl + K) -->
+  <div id="cmdModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('cmdModal')">
+    <div class="modal-panel narrow cmd-panel">
+      <div class="cmd-input-wrap">
+        <i data-lucide="search" width="17" height="17" style="color:var(--accent);"></i>
+        <input id="cmdInput" type="text" placeholder="Search inside 160+ PDFs, run commands, switch themes..." autocomplete="off" />
+        <button class="icon-btn" onclick="closeModal('cmdModal')" style="font-size:11px;">ESC</button>
+      </div>
+      <div id="cmdStatus" class="cmd-status">Type 2+ letters to search inside PDF pages, or pick a command.</div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
   <script src="data.js"></script>
-  <script src="ambient.js?v=nw1"></script>
-  <script src="newton_hero.js?v=th2"></script>
-  <script src="lab3d.js?v=nw1"></script>
-  <script src="periodic.js?v=nw1"></script>
-  <script src="projectile.js?v=nw1"></script>
-  <script src="analysis.js?v=nw1"></script>
-  <script src="physics_extra.js?v=nw1"></script>
-  <script src="math_extra.js?v=nw1"></script>
-  <script src="chem_games.js?v=nw1"></script>
-  <script src="study_tools.js?v=nw1"></script>
+  <script src="ambient.js?v=ux1"></script>
+  <script src="newton_hero.js?v=ux1"></script>
+  <script src="lab3d.js?v=ux1"></script>
+  <script src="periodic.js?v=ux1"></script>
+  <script src="projectile.js?v=ux1"></script>
+  <script src="analysis.js?v=ux1"></script>
+  <script src="physics_extra.js?v=ux1"></script>
+  <script src="math_extra.js?v=ux1"></script>
+  <script src="chem_games.js?v=ux1"></script>
+  <script src="study_tools.js?v=ux1"></script>
   <script src="calculator.js?v=calc2"></script>
-  <script src="gamify.js?v=nw1"></script>
-  <script src="app.js?v=th2"></script>
+  <script src="gamify.js?v=ux1"></script>
+  <script src="atelier_ux.js?v=ux1"></script>
+  <script src="app.js?v=ux1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
