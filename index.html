@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="rose-pine">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1st HNS-RE2SD — Study Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand" onclick="selectView('dashboard')">
+        <div class="brand-logo">PC1</div>
+        <div class="brand-text">
+          <h1>1st HNS-RE2SD Hub</h1>
+          <span>Preparatory Classes • S1</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon" width="16" height="16"></i>
+        <input id="searchInput" type="text" placeholder="Search courses, TDs, PWs, exams..." />
+        <span class="kbd">Ctrl K</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="pomodoroTopBtn" class="pill-btn" onclick="openModal('pomodoroModal')">
+          <i data-lucide="timer" width="16" height="16"></i>
+          <span id="topTimerText">25:00</span>
+        </button>
+
+        <button class="pill-btn" onclick="openModal('plannerModal')">
+          <i data-lucide="check-square" width="16" height="16"></i>
+          <span>Tasks</span>
+        </button>
+
+        <button class="pill-btn" onclick="openModal('formulasModal')">
+          <i data-lucide="sparkles" width="16" height="16"></i>
+          <span>Formulas</span>
+        </button>
+
+        <select id="themeSelect" class="theme-select" title="Human-Made Theme">
+          <option value="rose-pine">Rosé Pine</option>
+          <option value="everforest">Everforest</option>
+          <option value="solarized-light">Solarized Parchment</option>
+          <option value="catppuccin-mocha">Catppuccin Mocha</option>
+          <option value="dracula">Dracula</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-section-title">Workspace</div>
+        <div class="nav-list">
+          <div class="nav-item active" data-view="dashboard" onclick="selectView('dashboard')">
+            <div class="nav-item-left">
+              <i data-lucide="layout-dashboard" width="16" height="16"></i>
+              <span>Dashboard</span>
+            </div>
+            <span class="nav-badge" id="overallPctBadge">0%</span>
+          </div>
+          <div class="nav-item" data-view="bookmarks" onclick="selectView('bookmarks')">
+            <div class="nav-item-left">
+              <i data-lucide="star" width="16" height="16"></i>
+              <span>Bookmarked</span>
+            </div>
+            <span class="nav-badge" id="bookmarksCountBadge">0</span>
+          </div>
+          <div class="nav-item" data-view="exams" onclick="selectView('exams')">
+            <div class="nav-item-left">
+              <i data-lucide="graduation-cap" width="16" height="16"></i>
+              <span>All Exams & Quizzes</span>
+            </div>
+            <span class="nav-badge" id="examsCountBadge">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Subjects (11)</div>
+        <div class="nav-list" id="subjectNavList"></div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main" id="mainContent"></main>
+  </div>
+
+  <!-- Built-in PDF / Image Viewer Modal -->
+  <div id="viewerModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <strong id="viewerTitle">Document</strong>
+          <span id="viewerSub" style="font-size:12px; color:var(--subtext-0); margin-left:8px;"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a id="viewerDownloadBtn" class="icon-btn" download>
+            <i data-lucide="download" width="14" height="14"></i> Download
+          </a>
+          <button class="icon-btn" onclick="closeModal('viewerModal')">
+            <i data-lucide="x" width="14" height="14"></i> Close
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <div id="viewerContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pomodoro Focus Timer Modal -->
+  <div id="pomodoroModal" class="modal-backdrop">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <strong>Pomodoro Study Timer</strong>
+        <button class="icon-btn" onclick="closeModal('pomodoroModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" style="justify-content:center;">
+          <button class="tab-btn active" onclick="setPomodoroMode(25, 'Focus', this)">Focus 25m</button>
+          <button class="tab-btn" onclick="setPomodoroMode(5, 'Short Break', this)">Break 5m</button>
+          <button class="tab-btn" onclick="setPomodoroMode(15, 'Long Break', this)">Long 15m</button>
+        </div>
+        <div class="pomodoro-display">
+          <div id="pomodoroLabel" style="font-size:13px; color:var(--subtext-0); font-weight:600;">Focus Session</div>
+          <div id="pomodoroTime" class="pomodoro-time">25:00</div>
+          <div style="font-size:12.5px; color:var(--subtext-0);">Completed sessions today: <strong id="pomodoroSessions" style="color:var(--green);">0</strong></div>
+          <div class="pomodoro-controls">
+            <button id="pomodoroStartBtn" class="pill-btn" onclick="togglePomodoro()">Start</button>
+            <button class="pill-btn" onclick="resetPomodoro()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Study Tasks & Notes Modal -->
+  <div id="plannerModal" class="modal-backdrop">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <strong>Study Tasks & Quick Notes</strong>
+        <button class="icon-btn" onclick="closeModal('plannerModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="newTodoInput" type="text" placeholder="Add study task (e.g., Finish Physics TD 2)..."
+                 style="flex:1; background:var(--bg-base); border:1px solid var(--surface-1); color:var(--text); padding:9px 12px; border-radius:10px; outline:none;" />
+          <button class="pill-btn" onclick="addTodo()">Add</button>
+        </div>
+        <div id="todoList" style="margin-bottom:20px;"></div>
+        <div style="font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--subtext-1);">Scratchpad Notes</div>
+        <textarea id="scratchNotes" class="textarea-note" placeholder="Write formulas, exam dates, or reminders here (auto-saved)..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Reference Formulas Modal -->
+  <div id="formulasModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <strong>PC1 Quick Reference Sheet</strong>
+        <button class="icon-btn" onclick="closeModal('formulasModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="formula-grid">
+          <div class="formula-card">
+            <h4>Analysis 1 — Taylor (Maclaurin)</h4>
+            <code>e^x = 1 + x + x²/2! + x³/3! + o(x³)
+sin(x) = x - x³/3! + x⁵/5! + o(x⁵)
+cos(x) = 1 - x²/2! + x⁴/4! + o(x⁴)
+ln(1+x) = x - x²/2 + x³/3 + o(x³)
+(1+x)^α = 1 + αx + α(α-1)x²/2! + o(x²)</code>
+          </div>
+          <div class="formula-card">
+            <h4>Physics 1 — Kinematics & Energy</h4>
+            <code>v(t) = dr/dt,  a(t) = dv/dt
+a_T = dv/dt,  a_N = v²/R
+W = ∫ F·dr = ΔK = ½mv₂² - ½mv₁²
+τ = r × F = I·α
+K_rot = ½Iω²</code>
+          </div>
+          <div class="formula-card">
+            <h4>Chemistry 1 — Constants</h4>
+            <code>R = 8.314 J·mol⁻¹·K⁻¹ = 0.082 L·atm·mol⁻¹·K⁻¹
+N_A = 6.022 × 10²³ mol⁻¹
+h = 6.626 × 10⁻³⁴ J·s
+c = 2.998 × 10⁸ m·s⁻¹
+1 eV = 1.602 × 10⁻¹⁹ J</code>
+          </div>
+          <div class="formula-card">
+            <h4>Statistics — Core Formulas</h4>
+            <code>Mean: x̄ = (1/n) Σ xᵢ
+Variance: s² = (1/n) Σ (xᵢ - x̄)²
+Covariance: Cov(X,Y) = (1/n) Σ xᵢyᵢ - x̄ȳ
+Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New File Modal -->
+  <div id="uploadModal" class="modal-backdrop">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <strong>Add New File to <span id="uploadSubjectLabel"></span></strong>
+        <button class="icon-btn" onclick="closeModal('uploadModal')">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label style="display:block; font-size:12.5px; color:var(--subtext-1); margin-bottom:6px;">Category</label>
+          <select id="uploadCategory" class="theme-select" style="width:100%; padding:9px 12px;">
+            <option value="Courses">Courses</option>
+            <option value="Tutorial Works">Tutorial Works</option>
+            <option value="Practical Works">Practical Works</option>
+            <option value="Exams & Quizzes">Exams & Quizzes</option>
+            <option value="References">References</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; color:var(--subtext-1); margin-bottom:6px;">Choose File (PDF, PNG, ZIP, DOCX...)</label>
+          <input id="uploadFileInput" type="file" style="width:100%; background:var(--bg-base); border:1px solid var(--surface-1); padding:10px; border-radius:10px; color:var(--text);" />
+        </div>
+        <div id="uploadStatus" style="font-size:12.5px; color:var(--subtext-0);"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button class="pill-btn" onclick="closeModal('uploadModal')">Cancel</button>
+          <button id="uploadSubmitBtn" class="pill-btn" style="background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);" onclick="submitFileUpload()">Upload & Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
