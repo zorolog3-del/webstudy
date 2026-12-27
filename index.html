@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=nw1" />
+  <link rel="stylesheet" href="styles.css?v=th2" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.renderMath && window.renderMath(document.body)"></script>
@@ -23,11 +23,18 @@
       <button id="mobileMenuBtn" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">
         <span></span><span></span><span></span>
       </button>
-      <div class="brand" onclick="selectView('dashboard')">
-        <div class="brand-logo">PC1</div>
+      <div class="brand" onclick="selectView('dashboard')" title="Back to Dashboard">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-32 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(32 12 12)"/>
+            <circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3" opacity="0.5"/>
+          </svg>
+        </div>
         <div class="brand-text">
-          <h1>1st HNS-RE2SD Hub</h1>
-          <span>Preparatory Classes • S1</span>
+          <h1>HNS-RE2SD</h1>
+          <span>PC1 • Study Atelier</span>
         </div>
       </div>
 
@@ -76,9 +83,14 @@
           <span id="ambientBtnLabel" style="font-size:12px;">BG: Stars</span>
         </button>
 
-        <select id="themeSelect" class="theme-select" title="Human-Made Theme">
+        <select id="themeSelect" class="theme-select" title="Artistic & Historical Themes">
           <option value="newton-midnight">Newton Midnight (Default)</option>
           <option value="newton-parchment">Newton 1687 Parchment</option>
+          <option value="archimedes-bath">Archimedes Bath</option>
+          <option value="einstein-spacetime">Einstein Spacetime</option>
+          <option value="tesla-coil">Tesla Coil</option>
+          <option value="galileo-observatory">Galileo Observatory</option>
+          <option value="davinci-sketch">Da Vinci Sketch</option>
           <option value="rose-pine">Rosé Pine</option>
           <option value="everforest">Everforest</option>
           <option value="solarized-light">Solarized Parchment</option>
@@ -457,7 +469,7 @@
 
   <script src="data.js"></script>
   <script src="ambient.js?v=nw1"></script>
-  <script src="newton_hero.js?v=nw1"></script>
+  <script src="newton_hero.js?v=th2"></script>
   <script src="lab3d.js?v=nw1"></script>
   <script src="periodic.js?v=nw1"></script>
   <script src="projectile.js?v=nw1"></script>
@@ -468,7 +480,7 @@
   <script src="study_tools.js?v=nw1"></script>
   <script src="calculator.js?v=calc2"></script>
   <script src="gamify.js?v=nw1"></script>
-  <script src="app.js?v=nw1"></script>
+  <script src="app.js?v=th2"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

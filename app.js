@@ -319,7 +319,7 @@ function renderMain() {
     const done = all.filter((f) => state.completed.has(f.id)).length;
     const pct = all.length ? Math.round((done / all.length) * 100) : 0;
     const curTheme = document.documentElement.getAttribute("data-theme") || "newton-midnight";
-    const isNewton = curTheme.startsWith("newton-");
+    const isNewton = window.NewtonHero ? window.NewtonHero.isAnimatedTheme(curTheme) : curTheme.startsWith("newton-");
 
     main.innerHTML = `
       <div class="hero-card animate-in ${isNewton ? "hero-newton" : ""}">
