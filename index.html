@@ -2,14 +2,24 @@
 <html lang="en" data-theme="rose-pine">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#191724" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>1st HNS-RE2SD — Study Hub</title>
-  <link rel="stylesheet" href="styles.css?v=xp1" />
+  <link rel="stylesheet" href="styles.css?v=pwa1" />
 </head>
 <body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
   <div class="app-shell">
     <!-- Topbar -->
     <header class="topbar">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">
+        <span></span><span></span><span></span>
+      </button>
       <div class="brand" onclick="selectView('dashboard')">
         <div class="brand-logo">PC1</div>
         <div class="brand-text">
@@ -53,6 +63,10 @@
         <button class="pill-btn" style="border-color:color-mix(in srgb, var(--accent) 45%, transparent);" onclick="openRoulette()">
           <i data-lucide="compass" width="16" height="16" style="color:var(--accent)"></i>
           <span>Roulette</span>
+        </button>
+
+        <button class="pill-btn" onclick="window.AmbientBG && window.AmbientBG.cycle()" title="Ambient Background">
+          <span id="ambientBtnLabel" style="font-size:12px;">BG: Stars</span>
         </button>
 
         <select id="themeSelect" class="theme-select" title="Human-Made Theme">
@@ -135,12 +149,18 @@
   <!-- Built-in PDF / Image Viewer Modal -->
   <div id="viewerModal" class="modal-backdrop">
     <div class="modal-panel">
-      <div class="modal-header">
-        <div>
+      <div class="modal-header viewer-header">
+        <div style="min-width:0;">
           <strong id="viewerTitle">Document</strong>
           <span id="viewerSub" style="font-size:12px; color:var(--subtext-0); margin-left:8px;"></span>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="viewer-controls">
+          <div class="pdf-filter-group">
+            <button class="icon-btn pdf-filt active" onclick="setPdfFilter('normal', this)">Normal</button>
+            <button class="icon-btn pdf-filt" onclick="setPdfFilter('dark', this)">Dark</button>
+            <button class="icon-btn pdf-filt" onclick="setPdfFilter('sepia', this)">Sepia</button>
+          </div>
+          <button class="icon-btn" onclick="toggleViewerFullscreen()" title="Fullscreen">Full</button>
           <a id="viewerDownloadBtn" class="icon-btn" download>
             <i data-lucide="download" width="14" height="14"></i> Download
           </a>
@@ -333,11 +353,19 @@ Correlation: r = Cov(X,Y) / (σ_X · σ_Y)</code>
   </div>
 
   <script src="data.js"></script>
-  <script src="lab3d.js?v=xp1"></script>
-  <script src="periodic.js?v=xp1"></script>
-  <script src="projectile.js?v=xp1"></script>
+  <script src="ambient.js?v=pwa1"></script>
+  <script src="lab3d.js?v=pwa1"></script>
+  <script src="periodic.js?v=pwa1"></script>
+  <script src="projectile.js?v=pwa1"></script>
   <script src="calculator.js?v=calc2"></script>
-  <script src="gamify.js?v=xp1"></script>
-  <script src="app.js?v=xp1"></script>
+  <script src="gamify.js?v=pwa1"></script>
+  <script src="app.js?v=pwa1"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

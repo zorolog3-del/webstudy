@@ -1592,3 +1592,278 @@ h2, h3, .brand-text h1 {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Ambient Canvas Background */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* PDF Focus Filters & Fullscreen Viewer */
+.viewer-header {
+  flex-wrap: wrap;
+}
+
+.viewer-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdf-filter-group {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg-base);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-0);
+}
+
+.pdf-filt.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.viewer-frame.pdf-dark,
+#viewerContainer img.pdf-dark {
+  filter: invert(0.92) hue-rotate(180deg) contrast(0.95);
+}
+
+.viewer-frame.pdf-sepia,
+#viewerContainer img.pdf-sepia {
+  filter: sepia(0.45) brightness(0.94) contrast(0.98);
+}
+
+.modal-panel.fullscreen {
+  max-width: 100vw;
+  width: 100vw;
+  max-height: 100vh;
+  height: 100vh;
+  border-radius: 0;
+}
+
+.modal-panel.fullscreen .viewer-frame {
+  height: calc(100vh - 96px);
+}
+
+/* Mobile Menu Button & Backdrop */
+.mobile-menu-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-1);
+  background: var(--bg-base);
+  padding: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: var(--text);
+  border-radius: 2px;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 16, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 45;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+/* Smooth Mobile Responsive Layout */
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100dvh;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+  }
+
+  .brand-text span {
+    display: none;
+  }
+
+  .search-box {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .search-box .kbd {
+    display: none;
+  }
+
+  .topbar-actions {
+    order: 4;
+    flex: 1 1 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .topbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar-actions .pill-btn,
+  .topbar-actions .theme-select {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(82vw, 300px);
+    max-height: 100dvh;
+    z-index: 50;
+    border-right: 1px solid var(--surface-1);
+    border-bottom: none;
+    transform: translateX(-105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .main {
+    padding: 16px 14px 36px;
+  }
+
+  .hero-card {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .hero-info h2 {
+    font-size: 21px;
+  }
+
+  .hero-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-box {
+    min-width: 0;
+    padding: 10px 8px;
+  }
+
+  .stat-box .stat-val {
+    font-size: 16px;
+  }
+
+  .subject-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .file-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .file-left {
+    width: 100%;
+  }
+
+  .file-title {
+    white-space: normal;
+  }
+
+  .file-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .viewer-frame {
+    height: 68dvh;
+  }
+
+  .lab3d-stage {
+    height: 320px;
+  }
+
+  .xp-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .calc-grid-sci {
+    gap: 5px;
+  }
+
+  .calc-key {
+    padding: 11px 2px;
+    font-size: 12px;
+  }
+
+  .xp-toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    text-align: center;
+  }
+}

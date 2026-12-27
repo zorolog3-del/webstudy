@@ -1,0 +1,19 @@
+{
+  "name": "1st HNS-RE2SD Study Hub",
+  "short_name": "HNS-RE2SD",
+  "description": "Organized 1st-year PC1_ST-S1 courses, tutorials, practical works, exams, 3D Lab, Periodic Table & study tools.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#191724",
+  "theme_color": "#191724",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

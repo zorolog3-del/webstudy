@@ -141,6 +141,15 @@ function renderSidebar() {
   lucide.createIcons();
 }
 
+function toggleMobileSidebar(forceState) {
+  const sidebar = document.querySelector(".sidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  if (!sidebar || !backdrop) return;
+  const open = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("mobile-open");
+  sidebar.classList.toggle("mobile-open", open);
+  backdrop.classList.toggle("open", open);
+}
+
 function selectView(view) {
   if (state.view === "lab3d" && view !== "lab3d" && window.Lab3D) {
     window.Lab3D.unmount();
@@ -153,6 +162,7 @@ function selectView(view) {
   }
   state.view = view;
   state.activeCategory = "All";
+  toggleMobileSidebar(false);
   renderSidebar();
   renderMain();
 }
@@ -196,7 +206,31 @@ function openViewer(file) {
       </div>`;
   }
   modal.classList.add("open");
+  applyPdfFilter(currentPdfFilter);
   lucide.createIcons();
+}
+
+let currentPdfFilter = "normal";
+
+function applyPdfFilter(mode) {
+  const frame = document.querySelector("#viewerContainer .viewer-frame, #viewerContainer img");
+  if (!frame) return;
+  frame.classList.remove("pdf-dark", "pdf-sepia");
+  if (mode === "dark") frame.classList.add("pdf-dark");
+  if (mode === "sepia") frame.classList.add("pdf-sepia");
+}
+
+function setPdfFilter(mode, btn) {
+  currentPdfFilter = mode;
+  document.querySelectorAll(".pdf-filt").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  applyPdfFilter(mode);
+}
+
+function toggleViewerFullscreen() {
+  const panel = document.querySelector("#viewerModal .modal-panel");
+  if (!panel) return;
+  panel.classList.toggle("fullscreen");
 }
 
 function renderFileRows(files) {
