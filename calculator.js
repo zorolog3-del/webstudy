@@ -36,27 +36,41 @@
       .replace(/×/g, "*")
       .replace(/÷/g, "/")
       .replace(/−/g, "-")
-      .replace(/π/g, "Math.PI")
+      .replace(/(?<![a-zA-Z])(\d+(?:\.\d+)?|\)|π|e)\s*(?=[π(√∛]|\b(?:sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|ln|log2|log|abs|Ans)\b|\be\b)/g, "$1*")
+      .replace(/π/g, "(Math.PI)")
       .replace(/\bAns\b/g, `(${lastAns})`)
-      .replace(/\be\b/g, "Math.E")
+      .replace(/\be\b/g, "(Math.E)")
       .replace(/\^/g, "**")
       .replace(/√\(/g, "Math.sqrt(")
       .replace(/∛\(/g, "Math.cbrt(")
-      .replace(/abs\(/g, "Math.abs(")
-      .replace(/ln\(/g, "Math.log(")
-      .replace(/log2\(/g, "Math.log2(")
-      .replace(/log\(/g, "Math.log10(")
-      .replace(/sinh\(/g, "Math.sinh(")
-      .replace(/cosh\(/g, "Math.cosh(")
-      .replace(/tanh\(/g, "Math.tanh(")
-      .replace(/asin\(/g, "__asin(")
-      .replace(/acos\(/g, "__acos(")
-      .replace(/atan\(/g, "__atan(")
-      .replace(/sin\(/g, "__sin(")
-      .replace(/cos\(/g, "__cos(")
-      .replace(/tan\(/g, "__tan(")
+      .replace(/\b(asin|acos|atan|sinh|cosh|tanh|sin|cos|tan|log2|log|ln|abs)\(/g, (_, fnName) => {
+        const map = {
+          asin: "__asin(",
+          acos: "__acos(",
+          atan: "__atan(",
+          sinh: "Math.sinh(",
+          cosh: "Math.cosh(",
+          tanh: "Math.tanh(",
+          sin: "__sin(",
+          cos: "__cos(",
+          tan: "__tan(",
+          log2: "Math.log2(",
+          log: "Math.log10(",
+          ln: "Math.log(",
+          abs: "Math.abs(",
+        };
+        return map[fnName];
+      })
       .replace(/(\d+(?:\.\d+)?)!/g, "__fact($1)")
       .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+    // Auto-close any unclosed parentheses (e.g. "sin(30" -> "sin(30)")
+    const openCount = (s.match(/\(/g) || []).length;
+    const closeCount = (s.match(/\)/g) || []).length;
+    if (openCount > closeCount) s += ")".repeat(openCount - closeCount);
+
+    // Fix accidental multiplication inside function identifiers like "Math.PI*)" -> safe
+    s = s.replace(/Math\*?\./g, "Math.");
 
     // Basic allowlist check after replacements
     const stripped = s.replace(/Math\.[a-zA-Z0-9]+|__[a-z]+|\d|\s|[+\-*/().,%]/g, "");
