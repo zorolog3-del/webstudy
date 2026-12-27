@@ -1,10 +1,11 @@
-const CACHE_NAME = "hns-re2sd-shell-v2";
+const CACHE_NAME = "hns-re2sd-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
   "./app.js",
+  "./newton_hero.js",
   "./lab3d.js",
   "./periodic.js",
   "./projectile.js",

@@ -310,6 +310,7 @@ function renderMain() {
       ${renderFileRows(matches)}
     `;
     lucide.createIcons();
+    if (window.NewtonHero) window.NewtonHero.stop();
     return;
   }
 
@@ -317,26 +318,31 @@ function renderMain() {
     const all = getAllFiles();
     const done = all.filter((f) => state.completed.has(f.id)).length;
     const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    const curTheme = document.documentElement.getAttribute("data-theme") || "newton-midnight";
+    const isNewton = curTheme.startsWith("newton-");
 
     main.innerHTML = `
-      <div class="hero-card animate-in">
-        <div class="hero-info">
-          <div class="hero-eyebrow">HNS-RE2SD • Preparatory Year S1</div>
-          <h2>1st Year Engineering Study Hub</h2>
-          <p>All ${all.length} courses, tutorial works, practical works, past exams, and references from <strong>PC1_ST-S1</strong> are organized here. Track your progress, open PDFs directly, or add new files to any subject.</p>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <div class="stat-val">${done}/${all.length}</div>
-            <div class="stat-lbl">Files Studied</div>
+      <div class="hero-card animate-in ${isNewton ? "hero-newton" : ""}">
+        ${isNewton ? '<canvas id="newtonHeroCanvas" class="hero-newton-canvas"></canvas>' : ""}
+        <div class="${isNewton ? "hero-newton-overlay" : ""}" style="${isNewton ? "" : "display:flex; align-items:center; justify-content:space-between; gap:24px; width:100%; flex-wrap:wrap;"}">
+          <div class="hero-info">
+            <div class="hero-eyebrow">HNS-RE2SD • Preparatory Year S1</div>
+            <h2>1st Year Engineering Study Hub</h2>
+            <p>All ${all.length} courses, tutorial works, practical works, past exams, and references from <strong>PC1_ST-S1</strong> are organized here. Track your progress, open PDFs directly, or explore the interactive labs.</p>
           </div>
-          <div class="stat-box">
-            <div class="stat-val">${pct}%</div>
-            <div class="stat-lbl">Completion</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val">${state.pomodoroCount}</div>
-            <div class="stat-lbl">Focus Sessions</div>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <div class="stat-val">${done}/${all.length}</div>
+              <div class="stat-lbl">Files Studied</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${pct}%</div>
+              <div class="stat-lbl">Completion</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${state.pomodoroCount}</div>
+              <div class="stat-lbl">Focus Sessions</div>
+            </div>
           </div>
         </div>
       </div>
@@ -374,6 +380,10 @@ function renderMain() {
       </div>
     `;
     lucide.createIcons();
+    if (window.NewtonHero) {
+      if (isNewton) window.NewtonHero.start();
+      else window.NewtonHero.stop();
+    }
     return;
   }
 
@@ -389,6 +399,7 @@ function renderMain() {
       ${renderFileRows(files)}
     `;
     lucide.createIcons();
+    if (window.NewtonHero) window.NewtonHero.stop();
     return;
   }
 
@@ -404,6 +415,7 @@ function renderMain() {
       ${renderFileRows(files)}
     `;
     lucide.createIcons();
+    if (window.NewtonHero) window.NewtonHero.stop();
     return;
   }
 
@@ -549,12 +561,13 @@ function closeModal(id) {
 
 // Theme Switcher
 const themeSelect = document.getElementById("themeSelect");
-const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "rose-pine";
+const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "newton-midnight";
 document.documentElement.setAttribute("data-theme", savedTheme);
 themeSelect.value = savedTheme;
 themeSelect.addEventListener("change", (e) => {
   document.documentElement.setAttribute("data-theme", e.target.value);
   localStorage.setItem(STORAGE_KEYS.theme, e.target.value);
+  if (state.view === "dashboard") renderMain();
 });
 
 // Search

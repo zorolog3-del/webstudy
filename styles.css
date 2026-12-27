@@ -8,6 +8,66 @@
    ========================================================================== */
 
 :root,
+[data-theme="newton-midnight"] {
+  --bg-base: #131722;
+  --bg-mantle: #0e121b;
+  --bg-crust: #090c13;
+  --surface-0: #1d2535;
+  --surface-1: #2a3448;
+  --surface-2: #3b4760;
+  --text: #efe7d6;
+  --subtext-1: #d4cab4;
+  --subtext-0: #9f9888;
+  --overlay-0: #6f7074;
+  --blue: #7aa2c4;
+  --lavender: #b8a5d6;
+  --sapphire: #7cb0b8;
+  --teal: #6ba58e;
+  --green: #6ea884;
+  --yellow: #e8c07d;
+  --peach: #e09f6d;
+  --red: #d64550;
+  --mauve: #b898c8;
+  --pink: #e08d99;
+  --flamingo: #d6767d;
+  --accent: #e8c07d;
+  --accent-2: #d64550;
+  --accent-contrast: #0e121b;
+  --aura-1: rgba(232, 192, 125, 0.13);
+  --aura-2: rgba(214, 69, 80, 0.1);
+  --shadow: 0 18px 40px rgba(6, 8, 14, 0.6);
+}
+
+[data-theme="newton-parchment"] {
+  --bg-base: #f4ead5;
+  --bg-mantle: #ece0c7;
+  --bg-crust: #e0d1b3;
+  --surface-0: #ddd0b4;
+  --surface-1: #ccbc9b;
+  --surface-2: #b8a682;
+  --text: #2b2118;
+  --subtext-1: #453527;
+  --subtext-0: #635140;
+  --overlay-0: #8c7a66;
+  --blue: #3f6a82;
+  --lavender: #7a5c8a;
+  --sapphire: #3d7575;
+  --teal: #4d6b52;
+  --green: #5b6b45;
+  --yellow: #a87b2d;
+  --peach: #b86535;
+  --red: #b33939;
+  --mauve: #855270;
+  --pink: #a85662;
+  --flamingo: #b3554d;
+  --accent: #b33939;
+  --accent-2: #5b6b45;
+  --accent-contrast: #f7efe0;
+  --aura-1: rgba(179, 57, 57, 0.08);
+  --aura-2: rgba(91, 107, 69, 0.09);
+  --shadow: 0 16px 34px rgba(69, 53, 39, 0.15);
+}
+
 [data-theme="rose-pine"] {
   --bg-base: #191724;
   --bg-mantle: #1f1d2e;
@@ -2057,4 +2117,63 @@ h2, h3, .brand-text h1 {
 @media (max-width: 860px) {
   .atom-builder-grid, .split-grid { grid-template-columns: 1fr; }
   .split-frame { height: 50dvh; }
+}
+
+/* Newton Animated Hero Layer */
+.hero-newton {
+  position: relative;
+  padding: 0;
+  min-height: 210px;
+}
+
+.hero-newton-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.hero-newton-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 26px 30px;
+  width: 100%;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--bg-mantle) 88%, transparent) 0%,
+    color-mix(in srgb, var(--bg-mantle) 65%, transparent) 50%,
+    color-mix(in srgb, var(--bg-mantle) 12%, transparent) 100%);
+}
+
+/* Live LaTeX Preview Bar in Analysis 1 Labs */
+.latex-preview {
+  padding: 8px 18px;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--surface-0);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  min-height: 40px;
+}
+
+.latex-preview-lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--overlay-0);
+  font-weight: 700;
+}
+
+.latex-preview .katex {
+  font-size: 1.08em;
+  color: var(--accent);
 }
