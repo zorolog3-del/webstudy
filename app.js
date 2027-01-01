@@ -209,13 +209,20 @@ function openViewer(file) {
   if (["png", "jpg", "jpeg", "webp"].includes(file.ext)) {
     container.innerHTML = `<img src="${file.path}" alt="${file.title}" style="max-width:100%; max-height:72vh; display:block; margin:0 auto; border-radius:10px;" />`;
   } else if (file.ext === "pdf") {
-    if (window.PdfMobile && window.PdfMobile.shouldUse()) {
-      window.PdfMobile.render(container, file.path, file);
+    if (window.isMobilePdf) {
+      if (window.PdfMobile) {
+        window.PdfMobile.render(container, file.path, file);
+      } else if (window.pdfMobileReady) {
+        container.innerHTML = `<div style="padding:40px; text-align:center; color:var(--subtext-0);">Loading PDF viewer…</div>`;
+        window.pdfMobileReady.then(() => {
+          if (window.PdfMobile) window.PdfMobile.render(container, file.path, file);
+          else container.innerHTML = `<iframe class="viewer-frame" src="${file.path}"></iframe>`;
+        });
+      } else {
+        container.innerHTML = `<iframe class="viewer-frame" src="${file.path}"></iframe>`;
+      }
     } else {
-      container.innerHTML = `<div style="position:relative; width:100%;">
-        <div id="pdfLoadHint" style="position:absolute; inset:0; display:grid; place-items:center; background:var(--bg-base); color:var(--subtext-0); font-size:13px; border-radius:10px; pointer-events:none;">Loading PDF…</div>
-        <iframe class="viewer-frame" loading="eager" src="${file.path}" onload="const h=document.getElementById('pdfLoadHint'); if(h) h.remove();"></iframe>
-      </div>`;
+      container.innerHTML = `<iframe class="viewer-frame" src="${file.path}"></iframe>`;
     }
   } else {
     container.innerHTML = `

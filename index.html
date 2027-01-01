@@ -522,8 +522,23 @@
   <script src="calculator.js?v=calc2"></script>
   <script src="gamify.js?v=ux1"></script>
   <script src="atelier_ux.js?v=labs1"></script>
-  <script src="pdf_mobile.js?v=fast1"></script>
-  <script src="app.js?v=fast1"></script>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+      window.isMobilePdf = isNative || /Android|iPhone|iPad|iPod/i.test(ua);
+      if (window.isMobilePdf) {
+        window.pdfMobileReady = new Promise(function (resolve) {
+          var s = document.createElement("script");
+          s.src = "pdf_mobile.js?v=fast1";
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+      }
+    })();
+  </script>
+  <script src="app.js?v=pc_orig1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

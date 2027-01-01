@@ -1,4 +1,4 @@
-const CACHE_NAME = "hns-re2sd-shell-v10";
+const CACHE_NAME = "hns-re2sd-shell-v11";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -19,7 +19,6 @@ const SHELL_ASSETS = [
   "./calculator.js",
   "./gamify.js",
   "./ambient.js",
-  "./pdf_mobile.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -48,9 +47,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Never intercept PDFs or heavy PDF.js worker files on desktop
+  // Never intercept PDFs or mobile PDF.js files on desktop
   const p = url.pathname.toLowerCase();
-  if (p.endsWith(".pdf") || p.endsWith("pdf.min.js") || p.endsWith("pdf.worker.min.js")) return;
+  if (p.endsWith(".pdf") || p.endsWith("pdf_mobile.js") || p.endsWith("pdf.min.js") || p.endsWith("pdf.worker.min.js")) return;
 
   // Network-first for app shell so updates arrive right away, fallback to cache offline
   event.respondWith(
