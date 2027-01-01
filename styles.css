@@ -1064,6 +1064,12 @@ h2, h3, .brand-text h1 {
   animation: fadeSlideUp 0.24s ease both;
 }
 
+/* Remove heavy blur compositing while PDF iframe/canvas is open (prevents PC lag) */
+#viewerModal.modal-backdrop {
+  backdrop-filter: none;
+  background: rgba(10, 10, 16, 0.88);
+}
+
 .modal-panel {
   background: var(--bg-mantle);
   border: 1px solid var(--surface-1);
