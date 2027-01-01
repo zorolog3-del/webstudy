@@ -379,6 +379,11 @@
           <label style="display:block; font-size:12.5px; color:var(--subtext-1); margin-bottom:6px;">Choose File (PDF, PNG, ZIP, DOCX...)</label>
           <input id="uploadFileInput" type="file" style="width:100%; background:var(--bg-base); border:1px solid var(--surface-1); padding:10px; border-radius:10px; color:var(--text);" />
         </div>
+        <div>
+          <label style="display:block; font-size:12.5px; color:var(--subtext-1); margin-bottom:6px;">GitHub token</label>
+          <input id="uploadToken" type="password" autocomplete="off" style="width:100%; background:var(--bg-base); border:1px solid var(--surface-1); padding:10px; border-radius:10px; color:var(--text);" />
+          <button type="button" class="icon-btn" style="margin-top:8px;" onclick="forgetUploadToken()">Forget key on this device</button>
+        </div>
         <div id="uploadStatus" style="font-size:12.5px; color:var(--subtext-0);"></div>
         <div style="display:flex; justify-content:flex-end; gap:10px;">
           <button class="pill-btn" onclick="closeModal('uploadModal')">Cancel</button>
@@ -447,7 +452,7 @@
       <div class="modal-body" style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
         <div id="qrBox"></div>
         <div style="font-family:'Cascadia Code',monospace; font-size:11.5px; color:var(--subtext-1); word-break:break-all;">
-          https://zorolog3-del.github.io/webstudy/
+          https://webstudy-beta.vercel.app/
         </div>
         <button id="qrCopyBtn" class="pill-btn" style="background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);" onclick="window.StudyTools.copyLink()">Copy Link</button>
       </div>
@@ -492,11 +497,11 @@
   <script src="physics_extra.js?v=ux1"></script>
   <script src="math_extra.js?v=ux1"></script>
   <script src="chem_games.js?v=ux1"></script>
-  <script src="study_tools.js?v=ux1"></script>
+  <script src="study_tools.js?v=vercel1"></script>
   <script src="calculator.js?v=calc2"></script>
   <script src="gamify.js?v=ux1"></script>
   <script src="atelier_ux.js?v=ux1"></script>
-  <script src="app.js?v=ux1"></script>
+  <script src="app.js?v=upload1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

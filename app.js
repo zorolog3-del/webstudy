@@ -501,9 +501,9 @@ function renderMain() {
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="pill-btn" style="background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);" onclick="openUploadModal('${subj.name.replace(/'/g, "\\'")}')">
+        ${isAdmin() ? `<button class="pill-btn" style="background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);" onclick="openUploadModal('${subj.name.replace(/'/g, "\\'")}')">
           <i data-lucide="plus" width="15" height="15"></i> Add File
-        </button>
+        </button>` : ""}
         <a class="pill-btn" href="${subj.moodleUrl}" target="_blank" rel="noopener" style="text-decoration:none;">
           <i data-lucide="external-link" width="15" height="15"></i> Open on Moodle
         </a>
@@ -725,51 +725,160 @@ function openUploadModal(subjectName) {
   document.getElementById("uploadSubjectLabel").textContent = subjectName;
   document.getElementById("uploadFileInput").value = "";
   document.getElementById("uploadStatus").textContent = "";
+  document.getElementById("uploadToken").value = "";
+  document.getElementById("uploadToken").placeholder = localStorage.getItem(GH_TOKEN_KEY)
+    ? "المفتاح محفوظ على هذا الجهاز"
+    : "github_pat_...";
   if (state.activeCategory !== "All") {
     document.getElementById("uploadCategory").value = state.activeCategory;
   }
   openModal("uploadModal");
 }
 
-function submitFileUpload() {
-  const fileInput = document.getElementById("uploadFileInput");
-  const statusEl = document.getElementById("uploadStatus");
-  const category = document.getElementById("uploadCategory").value;
-  const file = fileInput.files && fileInput.files[0];
-  if (!file) {
-    statusEl.textContent = "Please select a file first.";
-    statusEl.style.color = "var(--red)";
-    return;
-  }
-  statusEl.textContent = "Uploading and saving to folder...";
-  statusEl.style.color = "var(--subtext-0)";
+// Admin upload: commits the file to the GitHub repo using the owner's own token.
+const GH_REPO = "zorolog3-del/webstudy";
+const GH_BRANCH = "main";
+const GH_TOKEN_KEY = "hns_gh_token";
+const MAX_UPLOAD_MB = 50;
+let uploadBusy = false;
 
-  const reader = new FileReader();
-  reader.onload = async () => {
-    try {
-      const b64 = reader.result.split(",")[1];
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: uploadTargetSubject,
-          category,
-          filename: file.name,
-          contentBase64: b64,
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Upload failed");
-      DATA.subjects = json.data.subjects;
-      closeModal("uploadModal");
-      renderSidebar();
-      renderMain();
-    } catch (err) {
-      statusEl.textContent = `Error: ${err.message}`;
-      statusEl.style.color = "var(--red)";
-    }
+// The Add File button is only shown after opening the site once with #admin
+if (location.hash === "#admin") localStorage.setItem("hns_admin", "1");
+function isAdmin() {
+  return localStorage.getItem("hns_admin") === "1";
+}
+
+function forgetUploadToken() {
+  localStorage.removeItem(GH_TOKEN_KEY);
+  localStorage.removeItem("hns_admin");
+  if (location.hash === "#admin") history.replaceState(null, "", location.pathname + location.search);
+  closeModal("uploadModal");
+  renderMain();
+}
+
+async function ghApi(token, path, options = {}) {
+  const res = await fetch(`https://api.github.com/repos/${GH_REPO}/${path}`, {
+    method: options.method || "GET",
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: options.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  if (!res.ok) {
+    const hints = {
+      401: "المفتاح غير صحيح أو منتهي الصلاحية",
+      403: "المفتاح لا يملك صلاحية الكتابة (Contents: Read and write)",
+      404: "المفتاح لا يصل إلى هذا المستودع",
+    };
+    const err = new Error(hints[res.status] || `GitHub error ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return options.raw ? res.text() : res.json();
+}
+
+function readAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1] || "");
+    reader.onerror = () => reject(new Error("تعذرت قراءة الملف"));
+    reader.readAsDataURL(file);
+  });
+}
+
+// One commit containing both the file and the updated catalog (data.js)
+async function commitUpload(token, subjectName, category, file, blobSha) {
+  const name = file.name.replace(/[<>:"'`\/\\|?*#%&{}$\x00-\x1f]/g, "_").replace(/^\.+/, "");
+  const repoPath = `${subjectName}/${category}/${name}`;
+
+  const ref = await ghApi(token, `git/ref/heads/${GH_BRANCH}`);
+  const head = await ghApi(token, `git/commits/${ref.object.sha}`);
+  const source = await ghApi(token, `contents/data.js?ref=${ref.object.sha}`, { raw: true });
+  const catalog = JSON.parse(source.slice(source.indexOf("{"), source.lastIndexOf("}") + 1));
+
+  const subject = catalog.subjects.find((s) => s.name === subjectName);
+  if (!subject) throw new Error("المادة غير موجودة في data.js");
+  const list = subject.categories[category] || (subject.categories[category] = []);
+  if (list.some((f) => f.id === repoPath)) throw new Error("يوجد ملف بنفس الاسم، غيّر اسمه ثم أعد الرفع");
+
+  const dot = name.lastIndexOf(".");
+  list.push({
+    id: repoPath,
+    name,
+    title: (dot > 0 ? name.slice(0, dot) : name).replace(/[_\s]+/g, " ").trim(),
+    path: repoPath.split("/").map(encodeURIComponent).join("/"),
+    ext: dot > 0 ? name.slice(dot + 1).toLowerCase() : "",
+    size: file.size >= 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${(file.size / 1024).toFixed(1)} KB`,
+    bytes: file.size,
+  });
+  subject.totalFiles = Object.values(subject.categories).reduce((n, l) => n + l.length, 0);
+
+  let updated = `window.HNS_DATA = ${JSON.stringify(catalog, null, 2)};\n`;
+  if (source.includes("\r\n")) updated = updated.replace(/\n/g, "\r\n");
+
+  const tree = await ghApi(token, "git/trees", {
+    method: "POST",
+    body: {
+      base_tree: head.tree.sha,
+      tree: [
+        { path: repoPath, mode: "100644", type: "blob", sha: blobSha },
+        { path: "data.js", mode: "100644", type: "blob", content: updated },
+      ],
+    },
+  });
+  const commit = await ghApi(token, "git/commits", {
+    method: "POST",
+    body: { message: `Add ${repoPath}`, tree: tree.sha, parents: [ref.object.sha] },
+  });
+  await ghApi(token, `git/refs/heads/${GH_BRANCH}`, { method: "PATCH", body: { sha: commit.sha } });
+  return catalog;
+}
+
+async function submitFileUpload() {
+  if (uploadBusy) return;
+  const statusEl = document.getElementById("uploadStatus");
+  const button = document.getElementById("uploadSubmitBtn");
+  const tokenInput = document.getElementById("uploadToken");
+  const category = document.getElementById("uploadCategory").value;
+  const subjectName = uploadTargetSubject;
+  const file = document.getElementById("uploadFileInput").files[0];
+  const token = tokenInput.value.trim() || localStorage.getItem(GH_TOKEN_KEY) || "";
+  const say = (text, color) => {
+    statusEl.textContent = text;
+    statusEl.style.color = `var(--${color})`;
   };
-  reader.readAsDataURL(file);
+
+  if (!token) return say("ألصق مفتاح GitHub أولاً", "red");
+  if (!file) return say("اختر ملفاً أولاً", "red");
+  if (file.size > MAX_UPLOAD_MB * 1048576) return say(`الملف أكبر من ${MAX_UPLOAD_MB} MB`, "red");
+
+  uploadBusy = true;
+  button.disabled = true;
+  say("جارٍ الرفع… لا تغلق الصفحة", "subtext-0");
+  try {
+    const content = await readAsBase64(file);
+    const blob = await ghApi(token, "git/blobs", { method: "POST", body: { content, encoding: "base64" } });
+    localStorage.setItem(GH_TOKEN_KEY, token);
+    tokenInput.value = "";
+    let catalog;
+    try {
+      catalog = await commitUpload(token, subjectName, category, file, blob.sha);
+    } catch (err) {
+      if (err.status !== 422) throw err; // branch moved meanwhile: retry once
+      catalog = await commitUpload(token, subjectName, category, file, blob.sha);
+    }
+    DATA.subjects = catalog.subjects;
+    renderSidebar();
+    renderMain();
+    say("تم الرفع ✓ سيظهر الملف للجميع خلال دقائق قليلة", "green");
+  } catch (err) {
+    say(`خطأ: ${err.message}`, "red");
+  } finally {
+    uploadBusy = false;
+    button.disabled = false;
+  }
 }
 
 // Study Roulette (Random Unstudied Exercise Picker)

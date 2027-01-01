@@ -138,7 +138,7 @@
   // -------------------------------------------------------------------------
   // 3. SHARE QR CARD
   // -------------------------------------------------------------------------
-  const SITE_URL = "https://zorolog3-del.github.io/webstudy/";
+  const SITE_URL = "https://webstudy-beta.vercel.app/";
 
   function openQR() {
     openModal("qrModal");
