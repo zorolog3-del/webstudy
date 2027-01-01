@@ -80,7 +80,7 @@ window.HNS_DATA = {
       "accent": "mauve",
       "icon": "trending-up",
       "desc": "Real numbers, sequences, functions & Taylor expansions",
-      "totalFiles": 16,
+      "totalFiles": 17,
       "categories": {
         "Courses": [
           {
@@ -145,6 +145,15 @@ window.HNS_DATA = {
             "ext": "png",
             "size": "208.2 KB",
             "bytes": 213233
+          },
+          {
+            "id": "Analysis 1/Courses/monalisa.png",
+            "name": "monalisa.png",
+            "title": "monalisa",
+            "path": "Analysis%201/Courses/monalisa.png",
+            "ext": "png",
+            "size": "48.4 KB",
+            "bytes": 49519
           }
         ],
         "Tutorial Works": [
