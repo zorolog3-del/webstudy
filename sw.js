@@ -1,4 +1,4 @@
-const CACHE_NAME = "hns-re2sd-shell-v5";
+const CACHE_NAME = "hns-re2sd-shell-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

@@ -2555,3 +2555,54 @@ h2, h3, .brand-text h1 {
   font-size: 13px;
   color: var(--subtext-0);
 }
+
+/* ==========================================================
+   Mobile fit fixes (phones)
+   - stop the grid/flex layout from growing wider than the screen
+   - keep wide content scrolling inside its own box
+   ========================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+@media (max-width: 860px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  /* 1fr = minmax(auto,1fr) lets wide children blow the column out; 0 fixes it */
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100vw;
+    height: 100vh;   /* fallback */
+    height: 100dvh;
+  }
+  .topbar, .main { min-width: 0; max-width: 100%; }
+  .main { overflow-x: hidden; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+  .topbar { padding-top: max(10px, env(safe-area-inset-top)); justify-content: flex-start; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand-text { min-width: 0; }
+  .brand-text h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-actions { min-width: 0; max-width: 100%; }
+
+  /* Children of grids/flex rows must be allowed to shrink */
+  .hero-card, .hero-info, .hero-stats, .subject-card, .file-row, .file-left,
+  .lab3d-card, .tabs { min-width: 0; max-width: 100%; }
+  .file-title, .file-name, .subject-card h3, .hero-info p { overflow-wrap: anywhere; }
+
+  /* Media never wider than the screen */
+  img, svg, canvas, video, iframe { max-width: 100%; }
+  canvas { height: auto; }
+
+  /* Tables / code / formulas scroll inside themselves instead of the page */
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  pre, .katex-display { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Comfortable touch targets */
+  button, .pill-btn, .tab-btn, .theme-select, select { min-height: 40px; }
+  input, select, textarea { font-size: 16px; } /* prevents iOS zoom-on-focus */
+}
+
+@media (max-width: 480px) {
+  .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lab3d-stage { height: 280px; }
+  .lab3d-controls { padding: 14px; }
+  .ana-input { min-width: 0; width: 100%; }
+}
