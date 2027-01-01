@@ -280,6 +280,9 @@ function renderFileRows(files) {
                 <a class="icon-btn" href="${f.path}" download="${f.name}" title="Download">
                   <i data-lucide="download" width="14" height="14"></i>
                 </a>
+                ${isAdmin() ? `
+                <button class="icon-btn" onclick='renameFile(${JSON.stringify(f.id).replace(/'/g, "&#39;")})' title="Rename">✏️</button>
+                <button class="icon-btn" onclick='deleteFile(${JSON.stringify(f.id).replace(/'/g, "&#39;")})' title="Delete">🗑️</button>` : ""}
               </div>
             </div>`;
         })
@@ -788,53 +791,61 @@ function readAsBase64(file) {
   });
 }
 
-// One commit containing both the file and the updated catalog (data.js)
-async function commitUpload(token, subjectName, category, file, blobSha) {
-  const name = file.name.replace(/[<>:"'`\/\\|?*#%&{}$\x00-\x1f]/g, "_").replace(/^\.+/, "");
-  const repoPath = `${subjectName}/${category}/${name}`;
+// Applies one change to data.js (plus any file entries) as a single commit
+async function commitCatalog(token, message, mutate) {
+  const attempt = async () => {
+    const ref = await ghApi(token, `git/ref/heads/${GH_BRANCH}`);
+    const head = await ghApi(token, `git/commits/${ref.object.sha}`);
+    const source = await ghApi(token, `contents/data.js?ref=${ref.object.sha}`, { raw: true });
+    const catalog = JSON.parse(source.slice(source.indexOf("{"), source.lastIndexOf("}") + 1));
 
-  const ref = await ghApi(token, `git/ref/heads/${GH_BRANCH}`);
-  const head = await ghApi(token, `git/commits/${ref.object.sha}`);
-  const source = await ghApi(token, `contents/data.js?ref=${ref.object.sha}`, { raw: true });
-  const catalog = JSON.parse(source.slice(source.indexOf("{"), source.lastIndexOf("}") + 1));
+    const entries = mutate(catalog);
+    for (const s of catalog.subjects) {
+      s.totalFiles = Object.values(s.categories).reduce((n, l) => n + l.length, 0);
+    }
+    let updated = `window.HNS_DATA = ${JSON.stringify(catalog, null, 2)};\n`;
+    if (source.includes("\r\n")) updated = updated.replace(/\n/g, "\r\n");
 
-  const subject = catalog.subjects.find((s) => s.name === subjectName);
-  if (!subject) throw new Error("المادة غير موجودة في data.js");
-  const list = subject.categories[category] || (subject.categories[category] = []);
-  if (list.some((f) => f.id === repoPath)) throw new Error("يوجد ملف بنفس الاسم، غيّر اسمه ثم أعد الرفع");
+    const tree = await ghApi(token, "git/trees", {
+      method: "POST",
+      body: {
+        base_tree: head.tree.sha,
+        tree: [...entries, { path: "data.js", mode: "100644", type: "blob", content: updated }],
+      },
+    });
+    const commit = await ghApi(token, "git/commits", {
+      method: "POST",
+      body: { message, tree: tree.sha, parents: [ref.object.sha] },
+    });
+    await ghApi(token, `git/refs/heads/${GH_BRANCH}`, { method: "PATCH", body: { sha: commit.sha } });
+    return catalog;
+  };
 
-  const dot = name.lastIndexOf(".");
-  list.push({
-    id: repoPath,
-    name,
-    title: (dot > 0 ? name.slice(0, dot) : name).replace(/[_\s]+/g, " ").trim(),
-    path: repoPath.split("/").map(encodeURIComponent).join("/"),
-    ext: dot > 0 ? name.slice(dot + 1).toLowerCase() : "",
-    size: file.size >= 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${(file.size / 1024).toFixed(1)} KB`,
-    bytes: file.size,
-  });
-  subject.totalFiles = Object.values(subject.categories).reduce((n, l) => n + l.length, 0);
-
-  let updated = `window.HNS_DATA = ${JSON.stringify(catalog, null, 2)};\n`;
-  if (source.includes("\r\n")) updated = updated.replace(/\n/g, "\r\n");
-
-  const tree = await ghApi(token, "git/trees", {
-    method: "POST",
-    body: {
-      base_tree: head.tree.sha,
-      tree: [
-        { path: repoPath, mode: "100644", type: "blob", sha: blobSha },
-        { path: "data.js", mode: "100644", type: "blob", content: updated },
-      ],
-    },
-  });
-  const commit = await ghApi(token, "git/commits", {
-    method: "POST",
-    body: { message: `Add ${repoPath}`, tree: tree.sha, parents: [ref.object.sha] },
-  });
-  await ghApi(token, `git/refs/heads/${GH_BRANCH}`, { method: "PATCH", body: { sha: commit.sha } });
+  let catalog;
+  try {
+    catalog = await attempt();
+  } catch (err) {
+    if (err.status !== 422) throw err; // branch moved meanwhile: retry once
+    catalog = await attempt();
+  }
+  localStorage.setItem(GH_TOKEN_KEY, token);
+  DATA.subjects = catalog.subjects;
+  renderSidebar();
+  renderMain();
   return catalog;
 }
+
+function findEntry(catalog, fileId) {
+  for (const subject of catalog.subjects) {
+    for (const list of Object.values(subject.categories)) {
+      const index = list.findIndex((f) => f.id === fileId);
+      if (index !== -1) return { list, index };
+    }
+  }
+  throw new Error("الملف غير موجود، حدّث الصفحة");
+}
+
+const cleanName = (name) => name.replace(/[<>:"'`\/\\|?*#%&{}$\x00-\x1f]/g, "_").replace(/^\.+/, "");
 
 async function submitFileUpload() {
   if (uploadBusy) return;
@@ -843,7 +854,7 @@ async function submitFileUpload() {
   const tokenInput = document.getElementById("uploadToken");
   const category = document.getElementById("uploadCategory").value;
   const subjectName = uploadTargetSubject;
-  const file = document.getElementById("uploadFileInput").files[0];
+  const files = [...document.getElementById("uploadFileInput").files];
   const token = tokenInput.value.trim() || localStorage.getItem(GH_TOKEN_KEY) || "";
   const say = (text, color) => {
     statusEl.textContent = text;
@@ -851,34 +862,104 @@ async function submitFileUpload() {
   };
 
   if (!token) return say("ألصق مفتاح GitHub أولاً", "red");
-  if (!file) return say("اختر ملفاً أولاً", "red");
-  if (file.size > MAX_UPLOAD_MB * 1048576) return say(`الملف أكبر من ${MAX_UPLOAD_MB} MB`, "red");
+  if (!files.length) return say("اختر ملفاً أولاً", "red");
+  const big = files.find((f) => f.size > MAX_UPLOAD_MB * 1048576);
+  if (big) return say(`الملف ${big.name} أكبر من ${MAX_UPLOAD_MB} MB`, "red");
 
   uploadBusy = true;
   button.disabled = true;
-  say("جارٍ الرفع… لا تغلق الصفحة", "subtext-0");
   try {
-    const content = await readAsBase64(file);
-    const blob = await ghApi(token, "git/blobs", { method: "POST", body: { content, encoding: "base64" } });
-    localStorage.setItem(GH_TOKEN_KEY, token);
-    tokenInput.value = "";
-    let catalog;
-    try {
-      catalog = await commitUpload(token, subjectName, category, file, blob.sha);
-    } catch (err) {
-      if (err.status !== 422) throw err; // branch moved meanwhile: retry once
-      catalog = await commitUpload(token, subjectName, category, file, blob.sha);
+    const uploads = [];
+    for (const [i, file] of files.entries()) {
+      say(`جارٍ الرفع ${i + 1}/${files.length}… لا تغلق الصفحة`, "subtext-0");
+      const content = await readAsBase64(file);
+      const blob = await ghApi(token, "git/blobs", { method: "POST", body: { content, encoding: "base64" } });
+      uploads.push({ file, name: cleanName(file.name), sha: blob.sha });
     }
-    DATA.subjects = catalog.subjects;
-    renderSidebar();
-    renderMain();
-    say("تم الرفع ✓ سيظهر الملف للجميع خلال دقائق قليلة", "green");
+
+    await commitCatalog(token, `Add ${files.length} file(s) to ${subjectName}/${category}`, (catalog) => {
+      const subject = catalog.subjects.find((s) => s.name === subjectName);
+      if (!subject) throw new Error("المادة غير موجودة في data.js");
+      const list = subject.categories[category] || (subject.categories[category] = []);
+      return uploads.map(({ file, name, sha }) => {
+        const path = `${subjectName}/${category}/${name}`;
+        if (list.some((f) => f.id === path)) throw new Error(`يوجد ملف باسم ${name}، غيّر اسمه ثم أعد الرفع`);
+        const dot = name.lastIndexOf(".");
+        list.push({
+          id: path,
+          name,
+          title: (dot > 0 ? name.slice(0, dot) : name).replace(/[_\s]+/g, " ").trim(),
+          path: path.split("/").map(encodeURIComponent).join("/"),
+          ext: dot > 0 ? name.slice(dot + 1).toLowerCase() : "",
+          size: file.size >= 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${(file.size / 1024).toFixed(1)} KB`,
+          bytes: file.size,
+        });
+        return { path, mode: "100644", type: "blob", sha };
+      });
+    });
+    tokenInput.value = "";
+    document.getElementById("uploadFileInput").value = "";
+    say("تم الرفع ✓ سيظهر للجميع خلال دقائق قليلة", "green");
   } catch (err) {
     say(`خطأ: ${err.message}`, "red");
   } finally {
     uploadBusy = false;
     button.disabled = false;
   }
+}
+
+// Shared wrapper for delete / rename from the file list
+async function runAdminAction(message, mutate, doneText) {
+  if (uploadBusy) return;
+  const token = localStorage.getItem(GH_TOKEN_KEY) || (prompt("ألصق مفتاح GitHub") || "").trim();
+  if (!token) return;
+  uploadBusy = true;
+  document.body.style.cursor = "progress";
+  try {
+    await commitCatalog(token, message, mutate);
+    alert(doneText);
+  } catch (err) {
+    alert(`خطأ: ${err.message}`);
+  } finally {
+    uploadBusy = false;
+    document.body.style.cursor = "";
+  }
+}
+
+function deleteFile(fileId) {
+  const file = getAllFiles().find((f) => f.id === fileId);
+  if (!file || !confirm(`حذف «${file.title}» نهائياً من الموقع؟`)) return;
+  runAdminAction(
+    `Delete ${fileId}`,
+    (catalog) => {
+      const { list, index } = findEntry(catalog, fileId);
+      list.splice(index, 1);
+      return [{ path: fileId, mode: "100644", type: "blob", sha: null }];
+    },
+    "تم الحذف ✓"
+  ).then(() => {
+    if (getAllFiles().some((f) => f.id === fileId)) return;
+    state.completed.delete(fileId);
+    state.bookmarks.delete(fileId);
+    saveState();
+    renderSidebar();
+  });
+}
+
+function renameFile(fileId) {
+  const file = getAllFiles().find((f) => f.id === fileId);
+  if (!file) return;
+  const title = (prompt("العنوان الجديد", file.title) || "").replace(/[<>]/g, "").trim();
+  if (!title || title === file.title) return;
+  runAdminAction(
+    `Rename ${fileId}`,
+    (catalog) => {
+      const { list, index } = findEntry(catalog, fileId);
+      list[index].title = title;
+      return [];
+    },
+    "تم تغيير العنوان ✓"
+  );
 }
 
 // Study Roulette (Random Unstudied Exercise Picker)

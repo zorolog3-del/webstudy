@@ -207,7 +207,9 @@
       if (statusEl) statusEl.textContent = "Searching inside PDFs...";
       const idx = await ensureSearchIndex();
       let deepCount = 0;
+      const liveIds = new Set(getAllFiles().map((f) => f.id));
       for (const doc of idx) {
+        if (!liveIds.has(doc.id)) continue; // deleted since indexing
         if (deepCount >= 18) break;
         for (const [pageNum, snippet] of doc.pg) {
           if (snippet.toLowerCase().includes(q)) {
