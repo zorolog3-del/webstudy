@@ -1,4 +1,4 @@
-const CACHE_NAME = "hns-re2sd-shell-v9";
+const CACHE_NAME = "hns-re2sd-shell-v10";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -20,8 +20,6 @@ const SHELL_ASSETS = [
   "./gamify.js",
   "./ambient.js",
   "./pdf_mobile.js",
-  "./pdf.min.js",
-  "./pdf.worker.min.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -50,16 +48,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  // Never intercept PDFs or heavy PDF.js worker files on desktop
+  const p = url.pathname.toLowerCase();
+  if (p.endsWith(".pdf") || p.endsWith("pdf.min.js") || p.endsWith("pdf.worker.min.js")) return;
+
   // Network-first for app shell so updates arrive right away, fallback to cache offline
-  if (!url.pathname.toLowerCase().endsWith(".pdf")) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-  }
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        return res;
+      })
+      .catch(() => caches.match(req))
+  );
 });

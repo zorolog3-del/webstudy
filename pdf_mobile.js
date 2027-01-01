@@ -118,6 +118,12 @@
       try {
         const page = await viewer.doc.getPage(p.num);
         if (viewer.destroyed) return;
+        const nat = page.getViewport({ scale: 1 });
+        if (Math.abs(nat.width - p.baseW) > 1 || Math.abs(nat.height - p.baseH) > 1) {
+          p.baseW = nat.width;
+          p.baseH = nat.height;
+          layoutPage(p);
+        }
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const vp = page.getViewport({ scale: p.scale * dpr });
         const canvas = document.createElement("canvas");
@@ -240,24 +246,30 @@
     }
 
     loadLib()
-      .then((lib) => lib.getDocument({ url: url, isEvalSupported: false }).promise)
+      .then((lib) => lib.getDocument({
+        url: url,
+        isEvalSupported: false,
+        disableAutoFetch: true,
+        disableStream: false,
+      }).promise)
       .then(async (doc) => {
         if (viewer.destroyed) { doc.destroy(); return; }
         viewer.doc = doc;
         status.remove();
-        // Read each page's natural size first so we can lay out the whole document
+        // Fast path: read only page 1 first so it displays immediately
+        const firstPage = await doc.getPage(1);
+        if (viewer.destroyed) return;
+        const firstVp = firstPage.getViewport({ scale: 1 });
+        firstPage.cleanup();
+
         for (let i = 1; i <= doc.numPages; i++) {
-          const page = await doc.getPage(i);
-          if (viewer.destroyed) return;
-          const vp = page.getViewport({ scale: 1 });
           const w = document.createElement("div");
           w.className = "pdfjs-page-box";
           w.dataset.idx = String(i - 1);
-          const p = { num: i, wrap: w, canvas: null, baseW: vp.width, baseH: vp.height, task: null, rendered: false, scale: 1 };
+          const p = { num: i, wrap: w, canvas: null, baseW: firstVp.width, baseH: firstVp.height, task: null, rendered: false, scale: 1 };
           viewer.pages.push(p);
           layoutPage(p);
           pagesEl.appendChild(w);
-          page.cleanup();
         }
         pageLabel.textContent = "1 / " + doc.numPages;
         setupObserver();
