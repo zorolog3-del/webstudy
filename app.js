@@ -209,7 +209,11 @@ function openViewer(file) {
   if (["png", "jpg", "jpeg", "webp"].includes(file.ext)) {
     container.innerHTML = `<img src="${file.path}" alt="${file.title}" style="max-width:100%; max-height:72vh; display:block; margin:0 auto; border-radius:10px;" />`;
   } else if (file.ext === "pdf") {
-    container.innerHTML = `<iframe class="viewer-frame" src="${file.path}"></iframe>`;
+    if (window.PdfMobile && window.PdfMobile.shouldUse()) {
+      window.PdfMobile.render(container, file.path, file);
+    } else {
+      container.innerHTML = `<iframe class="viewer-frame" src="${file.path}"></iframe>`;
+    }
   } else {
     container.innerHTML = `
       <div style="text-align:center; padding:48px 20px;">
@@ -568,6 +572,11 @@ function openModal(id) {
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
+  if (id === "viewerModal" && window.PdfMobile) {
+    window.PdfMobile.destroy();
+    const c = document.getElementById("viewerContainer");
+    if (c) c.innerHTML = "";
+  }
 }
 
 // Theme Switcher

@@ -2606,3 +2606,45 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .lab3d-controls { padding: 14px; }
   .ana-input { min-width: 0; width: 100%; }
 }
+
+
+/* ==========================================================
+   Sidebar fix (phones): the shell's z-index:1 trapped the sidebar (z 50)
+   underneath the blurred backdrop (z 45), so it looked blurred and ignored taps.
+   ========================================================== */
+@media (max-width: 860px) {
+  .app-shell { z-index: auto; }
+  .sidebar { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-y: auto; }
+}
+
+/* ==========================================================
+   Mobile PDF viewer (PDF.js) - see pdf_mobile.js
+   ========================================================== */
+.pdfjs-wrap { position: relative; }
+.viewer-frame.pdfjs-scroll {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  background: #d9d9e0;
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+.pdfjs-pages { display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; min-width: 100%; }
+.pdfjs-page-box { background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); flex: none; position: relative; }
+.pdfjs-page-box canvas { display: block; }
+.pdfjs-status { padding: 40px 20px; text-align: center; color: #333; }
+.pdfjs-status p { margin-bottom: 14px; }
+.pdfjs-bar {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(20, 20, 30, 0.86); color: #f3f0e8;
+  padding: 6px 10px; border-radius: 999px; font-size: 13px;
+  backdrop-filter: blur(6px); z-index: 2; white-space: nowrap;
+}
+.pdfjs-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08); color: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.pdfjs-zoom { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.pdfjs-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.25); }
+.pdfjs-page { font-variant-numeric: tabular-nums; padding-right: 4px; }

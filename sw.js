@@ -1,4 +1,4 @@
-const CACHE_NAME = "hns-re2sd-shell-v7";
+const CACHE_NAME = "hns-re2sd-shell-v9";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -19,8 +19,13 @@ const SHELL_ASSETS = [
   "./calculator.js",
   "./gamify.js",
   "./ambient.js",
+  "./pdf_mobile.js",
+  "./pdf.min.js",
+  "./pdf.worker.min.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
