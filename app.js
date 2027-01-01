@@ -741,88 +741,38 @@ const GH_TOKEN_KEY = "hns_gh_token";
 const MAX_UPLOAD_MB = 50;
 let uploadBusy = false;
 
-// Admin controls appear only on #admin AND after unlocking with the password.
-// The GitHub token is stored encrypted with that password; the password itself is never stored.
-const VAULT_KEY = "hns_admin_vault";
-const MIN_PASSWORD = 8;
-let adminToken = null; // decrypted token, kept in memory only
-localStorage.removeItem("hns_admin"); // flag used by an earlier version
+// Admin controls appear only on #admin AND after signing in with a GitHub token
+// that can write to the repository. The token is kept for this browser tab only.
+let adminToken = sessionStorage.getItem(GH_TOKEN_KEY);
+// remove keys saved by earlier versions
+for (const key of ["hns_admin", "hns_admin_vault", GH_TOKEN_KEY]) localStorage.removeItem(key);
 
 function isAdmin() {
   return location.hash === "#admin" && !!adminToken;
 }
 
-const toB64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
-const fromB64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
-async function deriveKey(password, salt) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  );
-}
-
-async function saveVault(token, password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await deriveKey(password, salt), new TextEncoder().encode(token));
-  localStorage.setItem(VAULT_KEY, JSON.stringify({ salt: toB64(salt), iv: toB64(iv), data: toB64(data) }));
-  localStorage.removeItem(GH_TOKEN_KEY); // remove the unencrypted copy
-}
-
-async function openVault(password) {
-  const v = JSON.parse(localStorage.getItem(VAULT_KEY));
-  const data = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: fromB64(v.iv) },
-    await deriveKey(password, fromB64(v.salt)),
-    fromB64(v.data)
-  );
-  return new TextDecoder().decode(data);
-}
-
 function openAdminGate() {
-  const hasVault = !!localStorage.getItem(VAULT_KEY);
-  const needsToken = !hasVault && !localStorage.getItem(GH_TOKEN_KEY);
-  document.getElementById("adminTokenRow").style.display = needsToken ? "" : "none";
-  document.getElementById("adminConfirmRow").style.display = hasVault ? "none" : "";
-  document.getElementById("adminHint").textContent = hasVault
-    ? "أدخل كلمة السر"
-    : `أول مرة على هذا الجهاز: اختر كلمة سر (${MIN_PASSWORD} أحرف على الأقل)`;
-  for (const id of ["adminToken", "adminPassword", "adminConfirm"]) document.getElementById(id).value = "";
+  document.getElementById("adminToken").value = "";
   document.getElementById("adminStatus").textContent = "";
   openModal("adminModal");
 }
 
 async function submitAdminGate(event) {
   event.preventDefault();
-  const value = (id) => document.getElementById(id).value;
+  const token = document.getElementById("adminToken").value.trim();
   const status = document.getElementById("adminStatus");
   const button = document.getElementById("adminSubmit");
   status.style.color = "var(--red)";
+  if (!token) {
+    status.textContent = "ألصق مفتاح GitHub";
+    return;
+  }
   button.disabled = true;
   try {
-    const password = value("adminPassword");
-    if (localStorage.getItem(VAULT_KEY)) {
-      adminToken = await openVault(password).catch(() => {
-        throw new Error("كلمة السر غير صحيحة");
-      });
-    } else {
-      const token = value("adminToken").trim() || localStorage.getItem(GH_TOKEN_KEY) || "";
-      if (!token) throw new Error("ألصق مفتاح GitHub");
-      if (password.length < MIN_PASSWORD) throw new Error(`كلمة السر قصيرة (${MIN_PASSWORD} أحرف على الأقل)`);
-      if (password !== value("adminConfirm")) throw new Error("كلمتا السر غير متطابقتين");
-      const res = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
-        cache: "no-store",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("المفتاح غير صحيح أو لا يصل إلى المستودع");
-      await saveVault(token, password);
-      adminToken = token;
-    }
+    // Creating an empty blob changes nothing, and only works with write access
+    await ghApi(token, "git/blobs", { method: "POST", body: { content: "", encoding: "utf-8" } });
+    adminToken = token;
+    sessionStorage.setItem(GH_TOKEN_KEY, token);
     closeModal("adminModal");
     renderMain();
   } catch (err) {
@@ -832,25 +782,21 @@ async function submitAdminGate(event) {
   }
 }
 
-function forgetUploadToken() {
-  if (!confirm("حذف المفتاح وكلمة السر من هذا الجهاز؟")) return;
+function logoutAdmin() {
   adminToken = null;
-  localStorage.removeItem(VAULT_KEY);
-  localStorage.removeItem(GH_TOKEN_KEY);
-  openAdminGate();
+  sessionStorage.removeItem(GH_TOKEN_KEY);
+  closeModal("uploadModal");
+  history.replaceState(null, "", location.pathname + location.search);
   renderMain();
 }
 
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#admin") openAdminGate();
-  else {
-    adminToken = null;
-    closeModal("adminModal");
-  }
+  if (location.hash === "#admin" && !adminToken) openAdminGate();
+  else closeModal("adminModal");
   renderMain();
 });
 window.addEventListener("load", () => {
-  if (location.hash === "#admin") openAdminGate();
+  if (location.hash === "#admin" && !adminToken) openAdminGate();
 });
 
 async function ghApi(token, path, options = {}) {
@@ -953,7 +899,7 @@ async function submitFileUpload() {
     statusEl.style.color = `var(--${color})`;
   };
 
-  if (!token) return say("افتح وضع الإدارة بكلمة السر أولاً", "red");
+  if (!token) return say("سجّل الدخول بالمفتاح أولاً", "red");
   if (!files.length) return say("اختر ملفاً أولاً", "red");
   const big = files.find((f) => f.size > MAX_UPLOAD_MB * 1048576);
   if (big) return say(`الملف ${big.name} أكبر من ${MAX_UPLOAD_MB} MB`, "red");
