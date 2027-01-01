@@ -169,6 +169,9 @@ function selectView(view) {
   if (["vectors", "shapes", "matrix"].includes(state.view) && window.MathExtra) {
     window.MathExtra.unmount();
   }
+  if (["molecules", "coords"].includes(state.view) && window.LabsPlus) {
+    window.LabsPlus.unmount();
+  }
   state.view = view;
   state.activeCategory = "All";
   toggleMobileSidebar(false);
@@ -428,6 +431,11 @@ function renderMain() {
     } else {
       main.innerHTML = `<div style="padding:32px; text-align:center; background:var(--bg-mantle); border:1px solid var(--surface-1); border-radius:16px;"><h3>3D Lab file (<code>lab3d.js</code>) is missing or cached</h3><p style="color:var(--subtext-0); margin-top:8px;">Make sure <code>lab3d.js</code> is uploaded to GitHub, then press <strong>Ctrl + Shift + R</strong>.</p></div>`;
     }
+    return;
+  }
+
+  if ((state.view === "molecules" || state.view === "coords") && window.LabsPlus) {
+    window.LabsPlus.mount(main, state.view);
     return;
   }
 

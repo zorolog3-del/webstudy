@@ -136,6 +136,8 @@
     { group: "Actions", label: "Open LaTeX Formulas Sheet", sub: "PC1 reference constants", run: () => openModal("formulasModal") },
     { group: "Actions", label: "Cycle Ambient Background", sub: "Stars / Grid / Off", run: () => window.AmbientBG && window.AmbientBG.cycle() },
     { group: "Actions", label: "Share Site QR Code", sub: "Scannable link for classmates", run: () => window.StudyTools && window.StudyTools.openQR() },
+    { group: "Labs", label: "Molecule Shapes (VSEPR)", sub: "3D geometry & hybridisation", run: () => selectView("molecules") },
+    { group: "Labs", label: "3D Coordinates", sub: "Cylindrical & spherical motion", run: () => selectView("coords") },
     { group: "Labs", label: "3D Science Lab", sub: "Quantum Atom, Torque, Surfaces, Tech Draw", run: () => selectView("lab3d") },
     { group: "Labs", label: "Periodic Table (118)", sub: "Bohr model & electron config", run: () => selectView("periodic") },
     { group: "Labs", label: "Projectile Motion Lab", sub: "Physics 1 kinematics", run: () => selectView("projectile") },
